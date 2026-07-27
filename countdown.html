@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Countdown · Kamya ♡</title>
+  <meta name="description" content="Counting down to Kamya's birthday — 13 August." />
+  <meta name="theme-color" content="#fff6fb" />
+  <link rel="icon" href="favicon.ico" sizes="48x48" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,500;1,600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Poppins:wght@300;400;500;600&family=Great+Vibes&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/style.css?v=6" />
+  <noscript><style>[data-split]{opacity:1!important}</style></noscript>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to content</a>
+
+  <nav class="nav-pill" aria-label="Primary navigation">
+    <a class="nav-link" href="index.html">Home</a>
+    <a class="nav-link" href="gallery.html">Gallery</a>
+    <a class="nav-link" href="letter.html">Letter</a>
+    <a class="nav-link" href="countdown.html">Countdown</a>
+    <a class="nav-link" href="wishes.html">Wishes</a>
+  </nav>
+
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+  <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
+  <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+  <div class="aurora" aria-hidden="true"><span class="aurora-blob a1"></span><span class="aurora-blob a2"></span><span class="aurora-blob a3"></span><span class="aurora-blob a4"></span></div>
+  <canvas id="starCanvas" class="star-canvas" aria-hidden="true"></canvas>
+  <canvas id="ambientCanvas" class="ambient-canvas" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <button class="music-btn magnetic" id="musicBtn" data-magnetic="0.4" aria-label="Play music" aria-pressed="false">
+    <span class="eq" id="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="music-label" id="musicLabel">music</span>
+  </button>
+
+  <main id="main" class="page section">
+    <header class="page-head">
+      <p class="eyebrow" data-split="lines">✦ the big day ✦</p>
+      <h1 class="page-title small">Counting down</h1>
+      <p class="page-lead" data-split="lines">to the 13<sup>th</sup> of August — the best date on the calendar.</p>
+    </header>
+
+    <div class="countdown-wrap" id="countdown">
+      <div class="cd-grid" role="timer" aria-label="Time until Kamya's birthday">
+        <div class="cd-cell glass"><span class="cd-num" id="cd-d">00</span><span class="cd-label">days</span></div>
+        <div class="cd-cell glass"><span class="cd-num" id="cd-h">00</span><span class="cd-label">hours</span></div>
+        <div class="cd-cell glass"><span class="cd-num" id="cd-m">00</span><span class="cd-label">minutes</span></div>
+        <div class="cd-cell glass"><span class="cd-num" id="cd-s">00</span><span class="cd-label">seconds</span></div>
+      </div>
+      <p class="cd-msg" id="cd-msg">Almost there… every second is one closer. 💕</p>
+      <div style="text-align:center"><a class="back-home" href="index.html">← back home</a></div>
+    </div>
+  </main>
+
+  <canvas id="fxCanvas" class="fx-canvas" aria-hidden="true"></canvas>
+
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script defer src="https://unpkg.com/split-type@0.3.4/umd/index.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
+  <script defer src="js/script.js?v=6"></script>
+</body>
+</html>

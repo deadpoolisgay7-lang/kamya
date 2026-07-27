@@ -1,0 +1,7 @@
+# Kamya's birthday site — a private little gift.
+# By default everything is allowed; flip to Disallow: / to keep it unindexed.
+User-agent: *
+Allow: /
+
+# Update the domain below after deploying.
+Sitemap: https://your-domain.example/sitemap.xml
