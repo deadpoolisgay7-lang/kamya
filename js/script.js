@@ -42,29 +42,12 @@ document.addEventListener('visibilitychange', () => {
   if (pageVisible) dispatchEvent(new Event('resize')); // re-sync canvases on return
 });
 
-/* ───────── 1 · LOADER ───────── */
-(function loader() {
-  const el = $('#loader'), fill = $('#loaderFill'), pct = $('#loaderPct');
-  // Sub-pages omit the loader — just run the intro once everything's ready.
-  if (!el) { addEventListener('load', () => startIntro()); return; }
-  let p = 0, done = false;
-  document.body.style.overflow = 'hidden';
-
-  const tick = setInterval(() => {
-    p += rand(4, 13); if (p > 96) p = 96;
-    fill.style.width = p + '%'; pct.textContent = Math.floor(p);
-    el.setAttribute('aria-valuenow', Math.floor(p));
-  }, 170);
-
-  function finish() {
-    if (done) return; done = true;
-    clearInterval(tick);
-    fill.style.width = '100%'; pct.textContent = '100'; el.setAttribute('aria-valuenow', 100);
-    setTimeout(() => { el.classList.add('done'); document.body.style.overflow = ''; startIntro(); }, 450);
-  }
-  addEventListener('load', () => setTimeout(finish, 650));
-  setTimeout(finish, 4200); // safety net
-})();
+/* ───────── 1 · REVEAL HOOK ─────────
+   The smart loader (js/loader.js) computes REAL progress and fires
+   `kamya:ready` at 100%. We run the cinematic intro only then — so the
+   page never reveals unfinished layout. Fallback covers a missing loader. */
+addEventListener('kamya:ready', () => startIntro(), { once: true });
+if (!window.__smartLoader) addEventListener('load', () => startIntro());
 
 /* ───────── 2 · LENIS + GSAP ───────── */
 let lenis = null;
@@ -82,6 +65,7 @@ let lenis = null;
 
 /* ───────── 3 · REVEALS + PARALLAX + UNDERLINES ───────── */
 function startIntro() {
+  if (window.__introRan) return; window.__introRan = true; // idempotent
   if (!hasGSAP) { $$('[data-reveal]').forEach(e => e.classList.add('revealed')); return; }
 
   // Split targeted text into chars / words / lines
@@ -119,7 +103,7 @@ function startIntro() {
 
   // Image mask reveals
   $$('[data-reveal]').forEach(el => ScrollTrigger.create({ trigger: el, start: 'top 85%', onEnter: () => el.classList.add('revealed') }));
-  gsap.delayedCall(0.6, () => $('.hero .reveal-img')?.classList.add('revealed'));
+  setTimeout(() => $('.hero .reveal-img')?.classList.add('revealed'), 600); // timer, not the rAF ticker
 
   // Hero parallax
   if ($('#hero .hero-img')) gsap.to('#hero .hero-img', { yPercent: -14, ease: 'none', scrollTrigger: { trigger: '#hero', start: 'top bottom', end: 'bottom top', scrub: true } });
@@ -155,18 +139,9 @@ function startIntro() {
 }
 if (prefersReduced) addEventListener('load', () => $$('[data-reveal]').forEach(e => e.classList.add('revealed')));
 
-/* ───────── 4 · CUSTOM CURSOR + GLOW ───────── */
-(function cursor() {
-  if (isTouch) return;
-  const dot = $('#cursorDot'), glow = $('#cursorGlow');
-  if (!dot || !glow) return;
-  let mx = innerWidth / 2, my = innerHeight / 2, gx = mx, gy = my;
-  addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; dot.style.transform = `translate(${mx}px,${my}px) translate(-50%,-50%)`; }, { passive: true });
-  (function raf() { gx = lerp(gx, mx, 0.14); gy = lerp(gy, my, 0.14); glow.style.transform = `translate(${gx}px,${gy}px) translate(-50%,-50%)`; requestAnimationFrame(raf); })();
-  const sel = 'a,button,.poph,[data-tilt],.candle,.reason-card,[data-full],[data-magnetic]';
-  document.addEventListener('mouseover', e => { if (e.target.closest(sel)) document.body.classList.add('cursor-active'); });
-  document.addEventListener('mouseout',  e => { if (e.target.closest(sel)) document.body.classList.remove('cursor-active'); });
-})();
+/* ───────── 4 · CURSOR ─────────
+   The premium cursor now lives in the shared js/cursor.js (loaded on
+   every page). Kept here as a marker; nothing to do in this file. */
 
 /* ───────── 5 · STAR / BOKEH CANVAS ───────── */
 (function stars() {

@@ -31,13 +31,22 @@
   const enterBtn = $('#gateEnter');
   const cells = { d: $('#g-d'), h: $('#g-h'), m: $('#g-m'), s: $('#g-s') };
 
-  /* ── Cursor glow ──────────────────────────────────────────── */
-  (function cursor() {
+  /* ── Cursor ───────────────────────────────────────────────
+     The premium cursor lives in the shared js/cursor.js. ── */
+
+  /* ── Magnetic pull on the important buttons ───────────────── */
+  (function magnetic() {
     if (touch) return;
-    const g = $('#gateCursor'); if (!g) return;
-    let mx = innerWidth / 2, my = innerHeight / 2, gx = mx, gy = my;
-    addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; }, { passive: true });
-    (function raf() { gx = lerp(gx, mx, 0.14); gy = lerp(gy, my, 0.14); g.style.transform = `translate(${gx}px,${gy}px) translate(-50%,-50%)`; requestAnimationFrame(raf); })();
+    [btn, enterBtn].filter(Boolean).forEach(elm => {
+      elm.addEventListener('mousemove', e => {
+        const r = elm.getBoundingClientRect();
+        elm.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * 0.35}px,${(e.clientY - r.top - r.height / 2) * 0.35}px)`;
+      });
+      elm.addEventListener('mouseleave', () => {
+        elm.animate([{ transform: elm.style.transform || 'translate(0,0)' }, { transform: 'translate(0,0)' }], { duration: 500, easing: 'cubic-bezier(.22,1,.36,1)' });
+        elm.style.transform = 'translate(0,0)';
+      });
+    });
   })();
 
   /* ── Starfield + slow rose-gold motes ─────────────────────── */

@@ -22,6 +22,9 @@
       if (!unlocked) location.replace('index.html');
     })();
   </script>
+  <!-- Pre-paint guard: hide content until the smart loader reveals it (no FOUC). Self-clears after 12s as a failsafe. -->
+  <style>html.kml-pre{overflow:hidden}html.kml-pre body>*:not(#kamya-loader){visibility:hidden!important}</style>
+  <script>document.documentElement.classList.add('kml-pre');setTimeout(function(){document.documentElement.classList.remove('kml-pre')},12000);</script>
 
   <!-- Primary meta -->
   <title>Happy Birthday, Kamya ♡</title>
@@ -74,7 +77,7 @@
     .reveal-img::after{display:none!important}
     .reveal-img img{transform:none!important}
     [data-split]{opacity:1!important}
-    #loader{display:none!important}
+    #kamya-loader{display:none!important}
   </style></noscript>
 </head>
 
@@ -94,9 +97,7 @@
   <!-- ════════════════ SCROLL PROGRESS ════════════════ -->
   <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 
-  <!-- ════════════════ CUSTOM CURSOR (desktop) ════════════════ -->
-  <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
-  <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+  <!-- Premium cursor + smart loader are injected by js/cursor.js & js/loader.js -->
 
   <!-- ════════════════ AMBIENT BACKGROUND LAYERS ════════════════ -->
   <div class="aurora" aria-hidden="true">
@@ -107,23 +108,6 @@
   <canvas id="ambientCanvas" class="ambient-canvas" aria-hidden="true"></canvas>
   <div class="grain" aria-hidden="true"></div>
   <div class="vignette" aria-hidden="true"></div>
-
-  <!-- ════════════════ LOADING SCREEN ════════════════ -->
-  <div class="loader" id="loader" role="progressbar" aria-label="Loading the experience" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-    <div class="loader-inner">
-      <svg class="loader-heart" viewBox="0 0 120 120" width="92" height="92" aria-hidden="true">
-        <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#ff9ec6"/><stop offset="55%" stop-color="#e9b8b0"/><stop offset="100%" stop-color="#cbb6ff"/>
-        </linearGradient></defs>
-        <path class="loader-heart-path" d="M60 104S16 76 16 44a24 24 0 0 1 44-13 24 24 0 0 1 44 13c0 32-44 60-44 60Z"
-          fill="none" stroke="url(#lg)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-      <div class="loader-title">Kamya</div>
-      <div class="loader-sub">a little something made for you</div>
-      <div class="loader-bar"><span id="loaderFill"></span></div>
-      <div class="loader-count"><span id="loaderPct">0</span><i>%</i></div>
-    </div>
-  </div>
 
   <!-- ════════════════ FIXED UI ════════════════ -->
   <button class="music-btn magnetic" id="musicBtn" data-magnetic="0.4" aria-label="Play music" aria-pressed="false" title="Play / pause music">
@@ -326,6 +310,8 @@
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
   <script defer src="https://unpkg.com/split-type@0.3.4/umd/index.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
+  <script defer src="js/loader.js?v=1"></script>
+  <script defer src="js/cursor.js?v=1"></script>
   <script defer src="js/script.js?v=7"></script>
 </body>
 </html>

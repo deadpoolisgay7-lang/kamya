@@ -11,6 +11,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <!-- Pre-paint guard: hide content until the smart loader reveals it (no FOUC). Self-clears after 12s as a failsafe. -->
+  <style>html.kml-pre{overflow:hidden}html.kml-pre body>*:not(#kamya-loader){visibility:hidden!important}</style>
+  <script>document.documentElement.classList.add('kml-pre');setTimeout(function(){document.documentElement.classList.remove('kml-pre')},12000);</script>
   <title>Kamya</title>
   <meta name="description" content="Kamya — a little corner of the internet. Something is coming." />
   <meta name="theme-color" content="#0D0B14" />
@@ -43,7 +46,6 @@
 
 <body class="gate-body">
   <!-- ambient layers -->
-  <div class="gate-cursor" id="gateCursor" aria-hidden="true"></div>
   <div class="gate-aurora" aria-hidden="true"><span class="b1"></span><span class="b2"></span><span class="b3"></span></div>
   <canvas id="gateStars" class="gate-stars" aria-hidden="true"></canvas>
   <div class="gate-grain" aria-hidden="true"></div>
@@ -97,6 +99,8 @@
     <span class="gate-burst"></span>
   </div>
 
+  <script defer src="js/loader.js?v=1"></script>
+  <script defer src="js/cursor.js?v=1"></script>
   <script defer src="js/gate.js?v=1"></script>
 </body>
 </html>

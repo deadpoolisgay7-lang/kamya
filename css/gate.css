@@ -140,3 +140,12 @@ img{display:block;max-width:100%}
   *{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
   .gate-aurora span{animation:none}
 }
+
+/* Theme hooks for the shared cursor.js + loader.js (dark / rose-gold) */
+:root{
+  --cursor-accent:#E8B4B8; --cursor-accent2:#D88398;
+  --load-bg:#0D0B14; --load-accent:#E8B4B8; --load-accent2:#D88398; --load-text:#FAF0CA;
+}
+/* Card fades in once the smart loader drops the pre-paint guard */
+.gate-card{opacity:0;transform:translateY(14px);transition:opacity 1s var(--ease),transform 1s var(--ease)}
+html:not(.kml-pre) .gate-card{opacity:1;transform:none}

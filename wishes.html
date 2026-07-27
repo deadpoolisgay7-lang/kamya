@@ -12,6 +12,9 @@
       if (!unlocked) location.replace('index.html');
     })();
   </script>
+  <!-- Pre-paint guard (no FOUC); self-clears after 12s -->
+  <style>html.kml-pre{overflow:hidden}html.kml-pre body>*:not(#kamya-loader){visibility:hidden!important}</style>
+  <script>document.documentElement.classList.add('kml-pre');setTimeout(function(){document.documentElement.classList.remove('kml-pre')},12000);</script>
   <title>Wishes · Kamya ♡</title>
   <meta name="description" content="A wall of birthday wishes for Kamya — add your own." />
   <meta name="theme-color" content="#fff6fb" />
@@ -38,8 +41,7 @@
   </nav>
 
   <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
-  <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
-  <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+  <!-- premium cursor injected by js/cursor.js -->
   <div class="aurora" aria-hidden="true"><span class="aurora-blob a1"></span><span class="aurora-blob a2"></span><span class="aurora-blob a3"></span><span class="aurora-blob a4"></span></div>
   <canvas id="starCanvas" class="star-canvas" aria-hidden="true"></canvas>
   <canvas id="ambientCanvas" class="ambient-canvas" aria-hidden="true"></canvas>
@@ -78,6 +80,8 @@
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
   <script defer src="https://unpkg.com/split-type@0.3.4/umd/index.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
+  <script defer src="js/loader.js?v=1"></script>
+  <script defer src="js/cursor.js?v=1"></script>
   <script defer src="js/script.js?v=7"></script>
 </body>
 </html>

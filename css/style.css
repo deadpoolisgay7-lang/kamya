@@ -432,6 +432,12 @@ a:focus-visible,button:focus-visible,[tabindex]:focus-visible{
   .cake{transform:scale(.92)}
 }
 
+/* Theme hooks for the shared cursor.js + loader.js (light / pink) */
+:root{
+  --cursor-accent:#ff6fae; --cursor-accent2:#a888ff;
+  --load-bg:#fff6fb; --load-accent:#ff6fae; --load-accent2:#a888ff; --load-text:#4a2e46;
+}
+
 /* ─────────────────────────── 14 · MULTI-PAGE (nav + pages) ─────────────────────────── */
 
 /* Glass navbar — floats top-center on desktop, becomes a bottom tab-bar on phones */
