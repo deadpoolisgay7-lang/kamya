@@ -1,12 +1,25 @@
-# 🎀 Happy Birthday, Kamya — a premium interactive experience
+# ✦ Kamya — an "About" gate that unlocks a birthday surprise on 13 August
 
-A cinematic, romantic, glassmorphic birthday website. Pink · lavender · rose-gold.
-Built with **HTML · Tailwind (CDN) · GSAP · Lenis · Canvas · Web Audio**. No build step, no backend.
+Two experiences in one site:
+
+1. **The public gate** (`index.html`) — a luxurious dark, romantic "About Kamya" page. Name, age, city, an elegant quote, a profile photo, and **one button** → a premium modal with a live **countdown to 13 August**. It reveals *nothing* about the surprise.
+2. **The birthday experience** (`birthday.html` + gallery / letter / countdown / wishes) — the full cinematic pink experience. **Locked** until 13 August.
+
+### 🔓 How the automatic unlock works
+- Every visit checks the visitor's **local date**.
+- **Before 13 August** → only the gate + countdown show. Any attempt to open a birthday page (`birthday.html`, `gallery.html`, …) instantly redirects back to the gate.
+- **On/after 13 August** → the birthday experience unlocks automatically (no edits needed). The gate's button becomes **"Enter the Surprise"** and plays a cinematic **light-burst** transition into `birthday.html`. Once unlocked it stays unlocked (remembered in `localStorage`).
+- To preview the unlocked experience yourself without waiting: open the browser console on the gate and run `localStorage.setItem('kamya-unlocked','1')`, reload, click **Enter**. Run `localStorage.removeItem('kamya-unlocked')` to re-lock.
+
+> ⚠️ This is a client-side (static-site) lock — perfect for a surprise, but not military-grade. A determined person could change their clock or read the source. For a real gift audience that's totally fine.
+
+### ✎ Quick edits on the gate
+Open `index.html` and change the two marked lines: the **age** (`<b>17</b>`) and **city / country** (`Delhi, India`), and the quote if you like. The profile photo is `kamya-5.jpg`.
 
 ## ▶️ How to run
-Just open **`index.html`** in a browser. (For best results use VS Code **Live Server** or any local server, so the fonts/CDN + music load cleanly.)
+Open **`index.html`** via a local server (VS Code **Live Server**, or `python -m http.server`). Opening the file directly also works, but a server is smoothest for fonts/CDNs.
 
-> Needs an internet connection the first time — GSAP, Lenis, Tailwind and Google Fonts load from CDNs.
+> Needs internet the first time — GSAP, Lenis, Tailwind and Google Fonts load from CDNs (the gate itself is lighter and uses none of the heavy libs).
 
 ---
 
@@ -65,14 +78,24 @@ Static site — drop the whole folder on Netlify, Vercel, GitHub Pages, Cloudfla
 ## 🗂 Structure
 ```
 kamya/
-├── index.html
-├── css/style.css
-├── js/script.js
+├── index.html          ← PUBLIC dark "About" gate (loads gate.css / gate.js)
+├── birthday.html       ← birthday home  ┐
+├── gallery.html        ← photo gallery  │  all locked until 13 Aug
+├── letter.html         ← the letter     │  (each redirects to the gate
+├── countdown.html      ← countdown page │   if opened while locked)
+├── wishes.html         ← wishes wall    ┘
+├── css/
+│   ├── gate.css        ← dark gate theme
+│   └── style.css       ← birthday theme
+├── js/
+│   ├── gate.js         ← unlock detection · countdown · transition
+│   └── script.js       ← birthday experience
 ├── manifest.json · robots.txt · sitemap.xml · favicon.svg · favicon.ico
 ├── assets/
-│   ├── images/   ← kamya-1.jpg … kamya-7.jpg  ✅ added
+│   ├── images/   ← kamya-1.jpg … kamya-7.jpg  ✅
 │   ├── icons/    ← favicons (16–512px, apple-touch)
-│   ├── og-image.jpg
+│   ├── og-cover.jpg  ← neutral share image for the gate (no spoilers)
+│   ├── og-image.jpg  ← birthday share image
 │   └── music/    ← optional song.mp3 (set USE_CUSTOM_TRACK=true in script.js)
 └── README.md
 ```

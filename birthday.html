@@ -1,0 +1,331 @@
+<!--
+  ═══════════════════════════════════════════════════════════════
+   A Birthday Experience for KAMYA · 13 August  ·  v3 (Awwwards / final polish)
+   Tech: HTML · Tailwind (CDN) · Custom CSS · GSAP · ScrollTrigger ·
+         SplitType · Lenis · Canvas · Web Audio (music + SFX)
+   Deployment-ready: PWA manifest · OG/Twitter cards · favicons ·
+   preloaded LCP image · zero-CLS media · a11y + keyboard nav.
+  ═══════════════════════════════════════════════════════════════
+-->
+<!DOCTYPE html>
+<html lang="en" data-protected>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <!-- 🔒 DATE GATE: birthday content is inaccessible before 13 August (local time).
+       Runs before anything renders — redirects to the "About" gate if still locked. -->
+  <script>
+    (function () {
+      var n = new Date(), t = new Date(n.getFullYear(), 7, 13, 0, 0, 0, 0); // Aug = month 7
+      var unlocked = n >= t || localStorage.getItem('kamya-unlocked') === '1';
+      if (n >= t) { try { localStorage.setItem('kamya-unlocked', '1'); } catch (e) {} }
+      if (!unlocked) location.replace('index.html');
+    })();
+  </script>
+
+  <!-- Primary meta -->
+  <title>Happy Birthday, Kamya ♡</title>
+  <meta name="description" content="A little universe made just for you, Kamya — a cinematic, interactive birthday experience. Happy Birthday!" />
+  <meta name="author" content="made with love" />
+  <meta name="theme-color" content="#fff6fb" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#2a1b28" media="(prefers-color-scheme: dark)" />
+  <link rel="canonical" href="https://your-domain.example/" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Happy Birthday, Kamya ♡" />
+  <meta property="og:description" content="A little universe made just for you, Kamya. Tap in. 💕" />
+  <meta property="og:image" content="assets/og-image.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="en_US" />
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Happy Birthday, Kamya ♡" />
+  <meta name="twitter:description" content="A little universe made just for you, Kamya. 💕" />
+  <meta name="twitter:image" content="assets/og-image.jpg" />
+
+  <!-- Icons / PWA -->
+  <link rel="icon" href="favicon.ico" sizes="48x48" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.json" />
+
+  <!-- Fonts: preconnect + swap for fast, shift-free text -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,500;1,600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Poppins:wght@300;400;500;600&family=Great+Vibes&display=swap" rel="stylesheet" />
+
+  <!-- Preload the LCP hero image so it paints ASAP -->
+  <link rel="preload" as="image" href="assets/images/kamya-5.jpg" fetchpriority="high" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { theme: { extend: {
+      colors: { blush:'#ffd9ea', rose:'#ff9ec6', rosegold:'#e9b8b0', lav:'#cbb6ff', cream:'#fff6fb', plum:'#4a2e46' },
+      fontFamily: { display:['"Playfair Display"','serif'], roman:['"Cormorant Garamond"','serif'], script:['"Great Vibes"','cursive'], ui:['Poppins','sans-serif'] },
+    } } };
+  </script>
+
+  <link rel="stylesheet" href="css/style.css?v=7" />
+
+  <!-- No-JS fallback: reveal all masked content so the page is fully usable -->
+  <noscript><style>
+    .reveal-img::after{display:none!important}
+    .reveal-img img{transform:none!important}
+    [data-split]{opacity:1!important}
+    #loader{display:none!important}
+  </style></noscript>
+</head>
+
+<body>
+  <!-- Accessibility: skip straight to content -->
+  <a href="#hero" class="skip-link">Skip to content</a>
+
+  <!-- ════════════════ GLASS NAVBAR (shared across pages) ════════════════ -->
+  <nav class="nav-pill" aria-label="Primary navigation">
+    <a class="nav-link" href="birthday.html">Home</a>
+    <a class="nav-link" href="gallery.html">Gallery</a>
+    <a class="nav-link" href="letter.html">Letter</a>
+    <a class="nav-link" href="countdown.html">Countdown</a>
+    <a class="nav-link" href="wishes.html">Wishes</a>
+  </nav>
+
+  <!-- ════════════════ SCROLL PROGRESS ════════════════ -->
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <!-- ════════════════ CUSTOM CURSOR (desktop) ════════════════ -->
+  <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
+  <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+
+  <!-- ════════════════ AMBIENT BACKGROUND LAYERS ════════════════ -->
+  <div class="aurora" aria-hidden="true">
+    <span class="aurora-blob a1"></span><span class="aurora-blob a2"></span>
+    <span class="aurora-blob a3"></span><span class="aurora-blob a4"></span>
+  </div>
+  <canvas id="starCanvas" class="star-canvas" aria-hidden="true"></canvas>
+  <canvas id="ambientCanvas" class="ambient-canvas" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <!-- ════════════════ LOADING SCREEN ════════════════ -->
+  <div class="loader" id="loader" role="progressbar" aria-label="Loading the experience" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+    <div class="loader-inner">
+      <svg class="loader-heart" viewBox="0 0 120 120" width="92" height="92" aria-hidden="true">
+        <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#ff9ec6"/><stop offset="55%" stop-color="#e9b8b0"/><stop offset="100%" stop-color="#cbb6ff"/>
+        </linearGradient></defs>
+        <path class="loader-heart-path" d="M60 104S16 76 16 44a24 24 0 0 1 44-13 24 24 0 0 1 44 13c0 32-44 60-44 60Z"
+          fill="none" stroke="url(#lg)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div class="loader-title">Kamya</div>
+      <div class="loader-sub">a little something made for you</div>
+      <div class="loader-bar"><span id="loaderFill"></span></div>
+      <div class="loader-count"><span id="loaderPct">0</span><i>%</i></div>
+    </div>
+  </div>
+
+  <!-- ════════════════ FIXED UI ════════════════ -->
+  <button class="music-btn magnetic" id="musicBtn" data-magnetic="0.4" aria-label="Play music" aria-pressed="false" title="Play / pause music">
+    <span class="eq" id="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <span class="music-label" id="musicLabel">music</span>
+  </button>
+
+  <div class="scroll-hint" id="scrollHint" aria-hidden="true"><span>scroll</span><span class="scroll-line"></span></div>
+
+  <!-- ════════════════ MAIN ════════════════ -->
+  <main id="main">
+
+    <!-- ───────── 1 · WELCOME ───────── -->
+    <section class="section welcome" id="welcome" aria-label="Welcome">
+      <div class="parallax-scene" aria-hidden="true">
+        <span class="orb orb-1" data-depth="0.5"></span>
+        <span class="orb orb-2" data-depth="0.9"></span>
+        <span class="orb orb-3" data-depth="0.3"></span>
+      </div>
+      <div class="welcome-glow" aria-hidden="true"></div>
+      <div class="welcome-content">
+        <p class="welcome-kicker" data-split="lines">Thirteenth of August</p>
+        <h1 class="welcome-title">
+          <span class="line"><span class="t" data-split="chars">Happy</span></span>
+          <span class="line"><span class="t" data-split="chars">Birthday</span></span>
+          <span class="line name-line"><span class="name-word" tabindex="0" title="psst… double-click me">Kamya</span><span class="heart-emoji" aria-hidden="true">❤</span></span>
+        </h1>
+        <p class="welcome-lead" data-split="lines">Today the world slows down a little — just to celebrate you.</p>
+      </div>
+    </section>
+
+    <!-- ───────── 2 · HERO ───────── -->
+    <section class="section hero" id="hero" aria-label="Today is all about you" tabindex="-1">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow" data-split="lines">✦ the main character ✦</p>
+          <h2 class="hero-head">
+            <span class="hl" data-split="words">Today is</span>
+            <span class="hl accent" data-split="words">all about</span>
+            <span class="hl big" data-split="chars">you.</span>
+          </h2>
+          <p class="hero-text" data-split="lines">
+            Every light here glows a little softer, every petal falls a little slower —
+            because some people make the whole world feel like a celebration. You're one of them.
+          </p>
+        </div>
+
+        <figure class="hero-photo" data-tilt data-parallax="18">
+          <div class="photo-shell reveal-img" data-reveal>
+            <img class="hero-img" src="assets/images/kamya-5.jpg" alt="Kamya smiling under a bright sky" width="720" height="1280"
+                 fetchpriority="high" decoding="async" onerror="this.classList.add('img-missing')" />
+            <span class="photo-shine" aria-hidden="true"></span>
+            <span class="photo-ring" aria-hidden="true"></span>
+          </div>
+          <figcaption class="hero-photo-cap script">the birthday girl ✦</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ───────── 3 · GALLERY ───────── -->
+    <section class="section gallery" id="gallery" aria-label="Photo gallery">
+      <header class="sec-head">
+        <p class="eyebrow" data-split="lines">✦ moments ✦</p>
+        <h2 class="sec-title" data-split="words">A gallery of <em>you</em></h2>
+        <p class="sec-sub" data-split="lines">Tap any photo to open it. Move your mouse — they'll lean toward you.</p>
+      </header>
+
+      <div class="masonry" id="masonry">
+        <figure class="poph" data-tilt data-full="assets/images/kamya-1.jpg" role="button" tabindex="0" aria-label="Open photo: main character energy" style="--rot:-3deg">
+          <div class="reveal-img" data-reveal><img src="assets/images/kamya-1.jpg" alt="Kamya in a blue floral outfit and black cap" width="720" height="1280" loading="lazy" decoding="async" onerror="this.classList.add('img-missing')"/></div>
+          <figcaption class="script">main character energy</figcaption>
+        </figure>
+        <figure class="poph" data-tilt data-full="assets/images/kamya-3.jpg" role="button" tabindex="0" aria-label="Open photo: flower child" style="--rot:2deg">
+          <div class="reveal-img" data-reveal><img src="assets/images/kamya-3.jpg" alt="Kamya holding a red hibiscus flower" width="720" height="1280" loading="lazy" decoding="async" onerror="this.classList.add('img-missing')"/></div>
+          <figcaption class="script">flower child</figcaption>
+        </figure>
+        <figure class="poph" data-tilt data-full="assets/images/kamya-2.jpg" role="button" tabindex="0" aria-label="Open photo: golden afternoon" style="--rot:-2deg">
+          <div class="reveal-img" data-reveal><img src="assets/images/kamya-2.jpg" alt="Kamya sitting on the grass with hair bows" width="720" height="1280" loading="lazy" decoding="async" onerror="this.classList.add('img-missing')"/></div>
+          <figcaption class="script">golden afternoon</figcaption>
+        </figure>
+        <figure class="poph" data-tilt data-full="assets/images/kamya-4.jpg" role="button" tabindex="0" aria-label="Open photo: soft and sweet" style="--rot:3deg">
+          <div class="reveal-img" data-reveal><img src="assets/images/kamya-4.jpg" alt="Kamya with a white plumeria flower" width="720" height="1280" loading="lazy" decoding="async" onerror="this.classList.add('img-missing')"/></div>
+          <figcaption class="script">soft &amp; sweet</figcaption>
+        </figure>
+        <figure class="poph" data-tilt data-full="assets/images/kamya-6.jpg" role="button" tabindex="0" aria-label="Open photo: a rose for a rose" style="--rot:-2.5deg">
+          <div class="reveal-img" data-reveal><img src="assets/images/kamya-6.jpg" alt="Kamya with a red rose" width="731" height="1280" loading="lazy" decoding="async" onerror="this.classList.add('img-missing')"/></div>
+          <figcaption class="script">a rose for a rose</figcaption>
+        </figure>
+        <figure class="poph" data-tilt data-full="assets/images/kamya-7.jpg" role="button" tabindex="0" aria-label="Open photo: certified cutie" style="--rot:2.5deg">
+          <div class="reveal-img" data-reveal><img src="assets/images/kamya-7.jpg" alt="Kamya being playful with star hair clips" width="720" height="1280" loading="lazy" decoding="async" onerror="this.classList.add('img-missing')"/></div>
+          <figcaption class="script">certified cutie</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ───────── 4 · MEMORIES TIMELINE ───────── -->
+    <section class="section memories" id="memories" aria-label="Memories">
+      <header class="sec-head">
+        <p class="eyebrow" data-split="lines">✦ our story ✦</p>
+        <h2 class="sec-title" data-split="words">Little moments, <em>big</em> feelings</h2>
+      </header>
+      <div class="timeline" id="timeline">
+        <div class="tl-line" aria-hidden="true"><span class="tl-progress" id="tlProgress"></span></div>
+        <article class="tl-item left"><span class="tl-dot" aria-hidden="true"></span>
+          <div class="tl-card glass"><span class="tl-when">the first smile</span><h3>When you laugh</h3><p>It's the kind of laugh that makes a whole room feel warmer. Everyone notices. Nobody forgets it.</p></div>
+        </article>
+        <article class="tl-item right"><span class="tl-dot" aria-hidden="true"></span>
+          <div class="tl-card glass"><span class="tl-when">quiet days</span><h3>Your kindness</h3><p>You care in the small ways people rarely see — and that's exactly what makes it extraordinary.</p></div>
+        </article>
+        <article class="tl-item left"><span class="tl-dot" aria-hidden="true"></span>
+          <div class="tl-card glass"><span class="tl-when">every adventure</span><h3>Your spark</h3><p>Curious, brave, a little bit magic. You turn ordinary afternoons into memories worth keeping.</p></div>
+        </article>
+        <article class="tl-item right"><span class="tl-dot" aria-hidden="true"></span>
+          <div class="tl-card glass"><span class="tl-when">today</span><h3>Your day</h3><p>And now the calendar lands on the best date of the year — the day the world got you. 🎂</p></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ───────── 5 · REASONS ───────── -->
+    <section class="section reasons" id="reasons" aria-label="Reasons you're amazing">
+      <header class="sec-head">
+        <p class="eyebrow" data-split="lines">✦ just a few ✦</p>
+        <h2 class="sec-title" data-split="words">Reasons you're <em>amazing</em></h2>
+        <p class="sec-sub" data-split="lines">(the full list wouldn't fit on one page)</p>
+      </header>
+      <div class="reason-grid">
+        <div class="reason-card glass" data-tilt><span class="r-ico" aria-hidden="true">🌸</span><h3>Your heart</h3><p>Gentle, generous, and impossibly warm.</p></div>
+        <div class="reason-card glass" data-tilt><span class="r-ico" aria-hidden="true">✨</span><h3>Your energy</h3><p>You light up rooms without even trying.</p></div>
+        <div class="reason-card glass" data-tilt><span class="r-ico" aria-hidden="true">💫</span><h3>Your smile</h3><p>Genuinely one of the best in the world.</p></div>
+        <div class="reason-card glass" data-tilt><span class="r-ico" aria-hidden="true">🎀</span><h3>Your style</h3><p>Effortless, cute, unmistakably you.</p></div>
+        <div class="reason-card glass" data-tilt><span class="r-ico" aria-hidden="true">🌙</span><h3>Your calm</h3><p>You make hard days feel a little softer.</p></div>
+        <div class="reason-card glass" data-tilt><span class="r-ico" aria-hidden="true">💗</span><h3>Just… you</h3><p>The best reason of all, honestly.</p></div>
+      </div>
+    </section>
+
+    <!-- ───────── 6 · WISH ───────── -->
+    <section class="section wish" id="wish" aria-label="A wish for you">
+      <div class="wish-inner">
+        <p class="eyebrow" data-split="lines">✦ a wish for you ✦</p>
+        <blockquote class="wish-quote" id="wishQuote">May this year be softer than the last. May you get every little thing you secretly hope for. May you feel as loved as you make everyone else feel. Happy Birthday, Kamya.</blockquote>
+        <p class="wish-sign script">with all my heart ♡</p>
+      </div>
+    </section>
+
+    <!-- ───────── 7 · HEARTS ───────── -->
+    <section class="section hearts" id="hearts" aria-label="Send some love">
+      <header class="sec-head">
+        <p class="eyebrow" data-split="lines">✦ for fun ✦</p>
+        <h2 class="sec-title" data-split="words">Tap anywhere to send <em>love</em></h2>
+        <p class="sec-sub" data-split="lines">Every tap sends up a little burst of hearts. Go on. 💕</p>
+      </header>
+      <div class="hearts-stage ripple-host" id="heartsStage" role="button" tabindex="0" aria-label="Tap to release hearts">
+        <div class="hearts-hint">tap here ✷</div>
+      </div>
+    </section>
+
+    <!-- ───────── 8 · FINALE · CAKE ───────── -->
+    <section class="section finale" id="finale" aria-label="Make a wish">
+      <header class="sec-head">
+        <p class="eyebrow" data-split="lines">✦ one more thing ✦</p>
+        <h2 class="sec-title" data-split="words">Make a wish</h2>
+        <p class="sec-sub" id="cakeHint" data-split="lines">Tap each candle to blow it out…</p>
+      </header>
+      <div class="cake-wrap" id="cakeWrap">
+        <div class="cake" data-tilt>
+          <div class="cake-glow" aria-hidden="true"></div>
+          <div class="cake-plate"></div>
+          <div class="cake-layer layer-bottom"></div>
+          <div class="cake-drip"></div>
+          <div class="cake-layer layer-top"></div>
+          <div class="cake-candles" id="cakeCandles" role="group" aria-label="Birthday candles"></div>
+        </div>
+      </div>
+      <button class="finale-cta magnetic hidden" id="finaleCta" data-magnetic="0.5">Light up the sky ✨</button>
+      <div class="finale-message hidden" id="finaleMessage" role="status">
+        <h2 class="finale-big">Happy Birthday,<br><span>Kamya</span></h2>
+        <p>Here's to you — today, and every day after. 🎉</p>
+      </div>
+    </section>
+
+    <footer class="footer" aria-label="Footer">
+      <div class="footer-shine" aria-hidden="true"></div>
+      <p class="script">made with love, just for you ♡</p>
+      <p class="footer-mini">Kamya · 13 August</p>
+    </footer>
+  </main>
+
+  <canvas id="fxCanvas" class="fx-canvas" aria-hidden="true"></canvas>
+
+  <!-- ════════════════ LIGHTBOX ════════════════ -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer" aria-hidden="true">
+    <button class="lb-close magnetic" id="lbClose" data-magnetic="0.6" aria-label="Close viewer">✕</button>
+    <button class="lb-nav lb-prev magnetic" id="lbPrev" data-magnetic="0.6" aria-label="Previous photo">‹</button>
+    <figure class="lb-figure"><img class="lb-img" id="lbImg" src="" alt="" /><figcaption class="lb-cap script" id="lbCap"></figcaption></figure>
+    <button class="lb-nav lb-next magnetic" id="lbNext" data-magnetic="0.6" aria-label="Next photo">›</button>
+  </div>
+
+  <!-- ════════════════ SCRIPTS ════════════════ -->
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script defer src="https://unpkg.com/split-type@0.3.4/umd/index.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
+  <script defer src="js/script.js?v=7"></script>
+</body>
+</html>

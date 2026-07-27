@@ -1,7 +1,13 @@
-# Kamya's birthday site — a private little gift.
-# By default everything is allowed; flip to Disallow: / to keep it unindexed.
+# Kamya — public "about" gate is indexable; the surprise stays hidden.
 User-agent: *
-Allow: /
+Allow: /$
+Allow: /index.html
+# Keep the birthday experience out of search results until it's meant to be found.
+Disallow: /birthday.html
+Disallow: /gallery.html
+Disallow: /letter.html
+Disallow: /countdown.html
+Disallow: /wishes.html
 
 # Update the domain below after deploying.
 Sitemap: https://your-domain.example/sitemap.xml

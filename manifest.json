@@ -1,13 +1,13 @@
 {
-  "name": "Happy Birthday, Kamya",
-  "short_name": "Kamya ♡",
-  "description": "A little universe made just for you, Kamya. Happy Birthday.",
+  "name": "Kamya",
+  "short_name": "Kamya",
+  "description": "Kamya — something is coming.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#fff6fb",
-  "theme_color": "#ff6fae",
+  "background_color": "#0D0B14",
+  "theme_color": "#0D0B14",
   "lang": "en",
   "icons": [
     { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
