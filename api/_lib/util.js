@@ -135,15 +135,38 @@ export async function checkLockout(sb, type, idHash, opts) {
   return { locked: n >= max, remaining: Math.max(0, max - n), count: n };
 }
 
-/* birthday gate (server authority, Asia/Kolkata) */
-export async function birthdayStatus(sb) {
+/* birthday preview: a valid, non-revoked, non-expired preview cookie session */
+export async function previewSessionRow(sb, req) {
+  const t = readCookie(req, 'kamya_birthday_preview'); if (!t) return null;
+  const { data } = await sb.from('birthday_preview_sessions').select('*').eq('token_hash', sha256(t)).maybeSingle();
+  if (!data || data.revoked_at) return null;
+  if (data.expires_at && new Date(data.expires_at) < new Date()) return null;
+  sb.from('birthday_preview_sessions').update({ last_used_at: new Date().toISOString() }).eq('id', data.id).then(() => {}, () => {});
+  return data;
+}
+
+/* birthday gate (server authority, Asia/Kolkata).
+   effectiveUnlocked = publicUnlocked OR a valid server-side preview session. */
+export async function birthdayStatus(sb, req) {
   const { data } = await sb.from('site_settings').select('value').eq('key', 'birthday_iso').maybeSingle();
   const iso = (data && data.value) || '2026-08-13T00:00:00+05:30';
   const unlockAt = new Date(iso).getTime(); const now = Date.now();
+  const publicUnlocked = now >= unlockAt;
+  let preview = null;
+  if (req) { try { preview = await previewSessionRow(sb, req); } catch {} }
+  const previewUnlocked = !!preview;
   const ist = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', month: '2-digit', day: '2-digit' })
     .formatToParts(new Date()).reduce((a, x) => (a[x.type] = x.value, a), {});
   const isBirthdayOrAfter = (+ist.month > 8) || (+ist.month === 8 && +ist.day >= 13);
-  return { now, unlockAt, iso, unlocked: now >= unlockAt, isBirthdayOrAfter };
+  return {
+    now, serverTime: new Date(now).toISOString(), unlockAt, iso,
+    publicUnlocked, previewUnlocked, effectiveUnlocked: publicUnlocked || previewUnlocked,
+    previewExpiresAt: preview ? preview.expires_at : null,
+    previewScope: preview ? preview.scope : null,
+    allowTestWishes: preview ? !!preview.allow_test_wishes : false,
+    isBirthdayOrAfter,
+    unlocked: publicUnlocked || previewUnlocked, // back-compat for existing callers
+  };
 }
 
 /* code hash resolver: an admin-rotated hash in site_settings overrides env */

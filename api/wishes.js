@@ -11,7 +11,7 @@ export default async function handler(req, res) {
   const from = page * PAGE;
   const sb = admin();
   const { data } = await sb.from('birthday_wishes').select('display_name, message, created_at')
-    .eq('is_approved', true).eq('is_hidden', false)
+    .eq('is_approved', true).eq('is_hidden', false).eq('is_test', false) // never surface preview test wishes
     .order('created_at', { ascending: false }).range(from, from + PAGE);
   const rows = data || [];
   const more = rows.length > PAGE;

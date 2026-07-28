@@ -56,6 +56,7 @@
       if (tab === 'dashboard') return renderDashboard();
       if (tab === 'visitors') return renderVisitors();
       if (tab === 'wishes') return renderWishes();
+      if (tab === 'birthday') return renderBirthday();
       if (tab === 'sessions') return renderSessions();
       if (tab === 'settings') return renderSettings();
       if (tab === 'access') return renderAccess();
@@ -160,6 +161,51 @@
       $$('#content [data-bulk]').forEach(b => b.onclick = () => { const ids = $$('.wchk:checked').map(c => c.value); if (!ids.length) return toast('Select some wishes first', 'bad'); act(b.dataset.bulk, ids); });
     }
     load();
+  }
+
+  async function renderBirthday() {
+    const [st, prev] = await Promise.all([
+      fetch('/api/birthday-status').then(r => r.json()).catch(() => ({})),
+      api('/birthday-preview/status').catch(() => ({ active: false })),
+    ]);
+    const active = !!prev.active;
+    const expTxt = active ? (prev.expiresAt ? new Date(prev.expiresAt).toLocaleString() : 'until you stop it') : '—';
+    content().innerHTML =
+      `<h2 class="page-h">Birthday Preview</h2>
+       <div class="cards">
+         <div class="stat"><div class="n">${st.publicUnlocked ? 'OPEN' : 'LOCKED'}</div><div class="l">Public (real)</div></div>
+         <div class="stat"><div class="n">${active ? 'ON' : 'OFF'}</div><div class="l">Your preview</div></div>
+         <div class="stat"><div class="n" style="font-size:.9rem">${esc(expTxt)}</div><div class="l">Preview expires</div></div>
+         <div class="stat"><div class="n" style="font-size:.85rem">${esc(st.unlockAt ? new Date(st.unlockAt).toLocaleString() : '')}</div><div class="l">Real unlock</div></div>
+       </div>
+       <p class="muted">Preview lets only you (this admin browser) see the birthday experience early via a secure server-side cookie session. Public visitors stay locked. The real public unlock is server-time only and can't be bypassed.</p>
+       <div class="form-grid" style="margin-top:1.2rem">
+         <div><label>Duration</label>
+           <select class="in" id="pvDur"><option value="10">10 minutes</option><option value="30" selected>30 minutes</option><option value="60">1 hour</option><option value="0">Until I stop it</option></select></div>
+         <div><label>Scope</label>
+           <select class="in" id="pvScope"><option value="admin" selected>Current admin session only</option><option value="kamya">Kamya session</option><option value="myth">MYTH session</option></select></div>
+         <label class="switch"><input type="checkbox" id="pvTest" ${prev.allowTestWishes ? 'checked' : ''}> Allow test wishes during preview (marked is_test, hidden from public)</label>
+         <div class="drow" style="display:flex;gap:.6rem;flex-wrap:wrap">
+           <button class="btn solid" id="pvStart">${active ? 'Restart preview' : 'Start preview'}</button>
+           <button class="btn" id="pvStop" ${active ? '' : 'disabled'}>Stop preview</button>
+           <a class="btn" id="pvOpen" href="/#birthday" target="_blank" rel="noopener">Open birthday preview ↗</a>
+           <button class="btn danger" id="pvClear">Delete all test wishes</button>
+         </div>
+       </div>`;
+    $('#pvStart').onclick = async () => {
+      try {
+        await api('/birthday-preview/start', { method: 'POST', body: { durationMinutes: Number($('#pvDur').value) || null, scope: $('#pvScope').value, allowTestWishes: $('#pvTest').checked } });
+        toast('Preview started ✓ — open it in a new tab', 'ok'); renderBirthday();
+      } catch (e) { toast(e.message, 'bad'); }
+    };
+    $('#pvStop').onclick = async () => {
+      if (!(await confirmAsk('Stop preview', 'The birthday experience will lock again immediately.'))) return;
+      try { await api('/birthday-preview/stop', { method: 'POST' }); toast('Preview stopped ✓', 'ok'); renderBirthday(); } catch (e) { toast(e.message, 'bad'); }
+    };
+    $('#pvClear').onclick = async () => {
+      if (!(await confirmAsk('Delete all test wishes', 'Every wish submitted during preview (is_test) is permanently removed.'))) return;
+      try { await api('/birthday-preview/clear-test', { method: 'POST' }); toast('Test wishes cleared ✓', 'ok'); } catch (e) { toast(e.message, 'bad'); }
+    };
   }
 
   async function renderSessions() {

@@ -37,7 +37,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,500&family=Poppins:wght@300;400;500;600&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Unbounded:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <link rel="preload" as="image" href="assets/images/kamya-profile.jpg" fetchpriority="high" />
-  <link rel="stylesheet" href="css/app.css?v=2" />
+  <link rel="stylesheet" href="css/app.css?v=3" />
 </head>
 
 <body>
@@ -46,6 +46,12 @@
   <canvas id="stars" class="stars" aria-hidden="true"></canvas>
   <div class="grain" aria-hidden="true"></div>
   <div class="vignette" aria-hidden="true"></div>
+
+  <!-- Admin preview badge — shown only while a valid preview session is active AND the day hasn't arrived -->
+  <div class="preview-badge hide" id="previewBadge" role="status" aria-live="polite">
+    <span class="pb-dot" aria-hidden="true"></span>
+    <div class="pb-text"><b>ADMIN PREVIEW MODE</b><span class="pb-sub">Not publicly unlocked · <span id="previewExpiry"></span></span></div>
+  </div>
 
   <main id="app">
 
@@ -211,6 +217,6 @@
   <script defer src="js/backend.js?v=1"></script>
   <script defer src="js/loader.js?v=1"></script>
   <script defer src="js/cursor.js?v=1"></script>
-  <script defer src="js/app.js?v=2"></script>
+  <script defer src="js/app.js?v=3"></script>
 </body>
 </html>

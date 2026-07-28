@@ -55,7 +55,7 @@
       submitWish: (payload) => call('/wish-submit', { body: payload }),
       session: () => call('/session', { method: 'GET' }),
       logout: () => call('/logout', {}),
-      serverStatus: () => call('/server-time', { method: 'GET' }),
+      serverStatus: () => call('/birthday-status', { method: 'GET' }),
     };
   })();
 
@@ -101,7 +101,17 @@
       },
       async session() { const t = localStorage.getItem(LS.token) || ''; if (t.startsWith('dev.kamya')) return { role: 'kamya' }; if (t.startsWith('dev.myth')) return { role: 'myth' }; if (t.startsWith('dev.didi')) return { role: 'didi', visitor: { name: 'URVASHI' } }; if (t.startsWith('dev.visitor.')) { const id = t.slice(12); const r = read(LS.visitors).find(v => v.id === id); return r ? { role: r.role, visitor: { name: r.name } } : { role: null }; } return { role: null }; },
       async logout() { localStorage.removeItem(LS.token); return { ok: true }; },
-      async serverStatus() { const un = localUnlocked() || localStorage.getItem('kamya_dev_unlock') === '1'; return { now: Date.now(), unlockAt: new Date(BIRTHDAY_ISO).getTime(), unlocked: un, isBirthdayOrAfter: un || localBdayOrAfter() }; },
+      async serverStatus() {
+        const pub = localUnlocked();
+        const previewOn = localStorage.getItem('kamya_dev_unlock') === '1';
+        const eff = pub || previewOn;
+        return {
+          serverTime: new Date().toISOString(), unlockAt: new Date(BIRTHDAY_ISO).getTime(),
+          publicUnlocked: pub, previewUnlocked: !pub && previewOn, effectiveUnlocked: eff,
+          previewExpiresAt: null, previewScope: (!pub && previewOn) ? 'dev' : null, allowTestWishes: true,
+          isBirthdayOrAfter: eff || localBdayOrAfter(), unlocked: eff,
+        };
+      },
     };
   })();
 
@@ -116,7 +126,8 @@
     istNow: istParts,
 
     async syncStatus() { try { _status = await impl.serverStatus(); } catch (e) { _status = null; } return _status; },
-    isUnlocked() { return _status ? !!_status.unlocked : localUnlocked(); },
+    status() { return _status; },
+    isUnlocked() { return _status ? !!_status.effectiveUnlocked : localUnlocked(); },
     isBirthdayOrAfter() { return _status ? !!_status.isBirthdayOrAfter : localBdayOrAfter(); },
 
     // Dev keeps a token in localStorage (localhost only). Prod relies on the cookie.

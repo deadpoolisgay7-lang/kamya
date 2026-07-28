@@ -245,20 +245,43 @@
     ).join('') + `</div>`;
   }
 
-  /* ═══════ COUNTDOWN + BIRTHDAY UNLOCK ═══════ */
+  /* ═══════ COUNTDOWN + BIRTHDAY UNLOCK (public + admin preview) ═══════ */
   let cdTimer = null;
+  const pad = n => String(n).padStart(2, '0');
+  function fmtDur(ms) { const s = Math.max(0, Math.floor(ms / 1000)); const m = Math.floor(s / 60); if (m >= 60) { const h = Math.floor(m / 60); return h + 'h ' + (m % 60) + 'm'; } return m + 'm ' + pad(s % 60) + 's'; }
+
+  function updatePreviewBadge(st) {
+    const badge = $('#previewBadge'); if (!badge) return;
+    const on = !!st.previewUnlocked && !st.publicUnlocked; // never after real public unlock
+    badge.classList.toggle('hide', !on);
+    if (on) {
+      const exp = $('#previewExpiry');
+      if (exp) exp.textContent = st.previewExpiresAt ? ('expires in ' + fmtDur(new Date(st.previewExpiresAt) - Date.now())) : 'until you stop it';
+    }
+  }
+  function updateWishFormState(st) {
+    const submit = $('#wishForm button[type=submit]'); if (!submit) return;
+    if (st.publicUnlocked) { submit.disabled = false; submit.textContent = 'Send wish 💌'; }
+    else if (st.previewUnlocked && st.allowTestWishes) { submit.disabled = false; submit.textContent = 'Send test wish 🧪'; }
+    else { submit.disabled = true; submit.textContent = 'Wish submission opens on 13 August'; }
+  }
+
   function startCountdown() {
     if (cdTimer) clearInterval(cdTimer);
     const target = new Date(B.birthdayISO).getTime();
     const cells = { d: $('#cd-d'), h: $('#cd-h'), m: $('#cd-m'), s: $('#cd-s') };
     const btn = $('#bdayBtn');
-    const pad = n => String(n).padStart(2, '0');
-    const tick = () => {
-      const unlocked = B.isUnlocked();
-      if (unlocked) {
+    let sinceSync = 0;
+    const tick = async () => {
+      if (++sinceSync >= 20) { sinceSync = 0; await B.syncStatus(); } // re-sync ~every 20s: expiry / stop / real unlock
+      const st = B.status() || {};
+      const pub = !!st.publicUnlocked, prev = !!st.previewUnlocked && !pub;
+      updatePreviewBadge(st); updateWishFormState(st);
+
+      if (pub || prev) {
         Object.values(cells).forEach(c => c && (c.textContent = '00'));
-        btn.textContent = "It's her birthday 🥳🥳"; btn.disabled = false; btn.classList.add('solid');
-        if (cdTimer) { clearInterval(cdTimer); cdTimer = null; }
+        btn.disabled = false; btn.classList.add('solid');
+        btn.textContent = pub ? "It's her birthday 🥳🥳" : 'Preview her birthday 🎂';
         return;
       }
       let diff = Math.max(0, target - Date.now());
@@ -269,6 +292,8 @@
       cells.d && (cells.d.textContent = pad(d)); cells.h && (cells.h.textContent = pad(h));
       cells.m && (cells.m.textContent = pad(m)); cells.s && (cells.s.textContent = pad(s));
       btn.textContent = 'Locked 🔒'; btn.disabled = true; btn.classList.remove('solid');
+      // preview expired while viewing the birthday screen → bounce back to profile
+      if ($('#screen-birthday').classList.contains('active')) { location.hash = '#profile'; show('profile'); }
     };
     tick(); cdTimer = setInterval(tick, 1000);
   }
@@ -280,10 +305,12 @@
     location.hash = '#myth'; show('myth');
   }
 
-  /* ═══════ BIRTHDAY (guarded) ═══════ */
-  function openBirthday() {
+  /* ═══════ BIRTHDAY (guarded — server-authoritative) ═══════ */
+  async function openBirthday() {
+    await B.syncStatus(); // confirm with the server before opening
     if (!B.isUnlocked()) { location.hash = '#profile'; show('profile'); return; }
     location.hash = '#birthday'; show('birthday');
+    updateWishFormState(B.status() || {});
     renderWishes(); burstConfetti();
   }
 

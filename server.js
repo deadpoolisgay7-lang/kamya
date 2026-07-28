@@ -58,6 +58,7 @@ async function mount(routePath, modulePath) {
 
 const routes = [
   ['/api/server-time', './api/server-time.js'],
+  ['/api/birthday-status', './api/birthday-status.js'],
   ['/api/role-verify', './api/role-verify.js'],
   ['/api/visitor-register', './api/visitor-register.js'],
   ['/api/visitor-login', './api/visitor-login.js'],
@@ -80,6 +81,10 @@ const routes = [
   ['/api/admin/code-rotate', './api/admin/code-rotate.js'],
   ['/api/admin/audit', './api/admin/audit.js'],
   ['/api/admin/diag', './api/admin/diag.js'],
+  ['/api/admin/birthday-preview/start', './api/admin/birthday-preview.js'],
+  ['/api/admin/birthday-preview/stop', './api/admin/birthday-preview.js'],
+  ['/api/admin/birthday-preview/status', './api/admin/birthday-preview.js'],
+  ['/api/admin/birthday-preview/clear-test', './api/admin/birthday-preview.js'],
 ];
 
 /* ── static frontend (explicit allow-list — never serves .env, api src, package.json, etc.) ── */

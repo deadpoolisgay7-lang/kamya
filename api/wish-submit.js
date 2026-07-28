@@ -7,8 +7,12 @@ export default async function handler(req, res) {
   if (methodGuard(req, res, 'POST')) return;
   const sb = admin();
 
-  const bday = await birthdayStatus(sb);
-  if (!bday.unlocked) { await logEvent(sb, 'wish_before_unlock', { identifier_hash: identHash(req, 'wish') }); return json(res, 403, { error: 'Wishes open on her birthday. 🎀' }); }
+  const bday = await birthdayStatus(sb, req); // honours a valid preview cookie
+  // Locked unless the day arrived OR a valid preview session is present.
+  if (!bday.effectiveUnlocked) { await logEvent(sb, 'wish_before_unlock', { identifier_hash: identHash(req, 'wish') }); return json(res, 403, { error: 'Wishes open on her birthday. 🎀' }); }
+  // In preview (not yet public): only allowed if the admin enabled test wishes; such wishes are flagged is_test.
+  const isTest = bday.previewUnlocked && !bday.publicUnlocked;
+  if (isTest && !bday.allowTestWishes) { return json(res, 403, { error: 'Wish submission opens on 13 August.' }); }
 
   const b = await readBody(req);
   if (!b) return json(res, 400, { error: 'Invalid request.' });
@@ -28,7 +32,7 @@ export default async function handler(req, res) {
   }
 
   const row = await sessionRow(sb, req);
-  const { error } = await sb.from('birthday_wishes').insert({ display_name: name, message, client_hash: id, visitor_id: row ? row.visitor_id : null });
+  const { error } = await sb.from('birthday_wishes').insert({ display_name: name, message, client_hash: id, visitor_id: row ? row.visitor_id : null, is_test: isTest, is_approved: true, is_hidden: false });
   if (error) return json(res, 500, { error: 'Could not save your wish.' });
-  return json(res, 200, { ok: true });
+  return json(res, 200, { ok: true, test: isTest });
 }
