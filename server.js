@@ -86,10 +86,13 @@ const staticOpts = { dotfiles: 'ignore', index: false, redirect: false };
 app.use('/js', express.static(path.join(ROOT, 'js'), staticOpts));
 app.use('/css', express.static(path.join(ROOT, 'css'), staticOpts));
 app.use('/assets', express.static(path.join(ROOT, 'assets'), staticOpts));
-app.use('/admin', express.static(path.join(ROOT, 'admin'), staticOpts));
+
+// /admin (no slash ONLY) → /admin/ so relative assets resolve under /admin/, then serve the folder.
+// Regex matches exactly "/admin" (not "/admin/") to avoid a redirect loop.
+app.get(/^\/admin$/, (req, res) => res.redirect(301, '/admin/'));
+app.use('/admin', express.static(path.join(ROOT, 'admin'), { dotfiles: 'ignore', index: 'index.html', redirect: false }));
 
 app.get('/', (req, res) => res.sendFile(path.join(ROOT, 'index.html')));
-app.get('/admin', (req, res) => res.sendFile(path.join(ROOT, 'admin', 'index.html')));
 
 const ROOT_FILES = new Set(['favicon.ico', 'favicon.svg', 'manifest.json', 'robots.txt', 'sitemap.xml']);
 app.get('/:file', (req, res, next) => {
