@@ -1,0 +1,19 @@
+# secrets & local config — never commit
+.env
+.env.local
+js/config.js
+
+# archived private content (photos + retired pages) — rebuilt securely in Part 2
+private_part2/
+
+# vercel
+.vercel/
+
+# supabase local
+supabase/.temp/
+supabase/.branches/
+
+# misc
+node_modules/
+.DS_Store
+Thumbs.db

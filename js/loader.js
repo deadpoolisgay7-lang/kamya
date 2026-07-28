@@ -50,7 +50,7 @@ window.__smartLoader = true; // lets script.js know the real loader is in charge
       <path d="M60 104S16 76 16 44a24 24 0 0 1 44-13 24 24 0 0 1 44 13c0 32-44 60-44 60Z" fill="none" stroke="url(#klg)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>
     <div class="kl-name">${NAME}</div>
-    <div class="kl-sub" id="klSub">loading your experience…</div>
+    <div class="kl-sub" id="klSub">Loading Kamya’s world…</div>
     <div class="kl-bar"><span class="kl-fill" id="klFill"></span></div>
     <div class="kl-pct"><span id="klPct">0</span><i>%</i></div>
   </div>`;
@@ -113,6 +113,7 @@ window.__smartLoader = true; // lets script.js know the real loader is in charge
     try { document.body.style.overflow = ''; } catch (e) {}
     box.classList.add('done');
     setTimeout(() => box.remove(), 900);
+    window.__kamyaReady = true;
     dispatchEvent(new Event('kamya:ready'));
   }
 

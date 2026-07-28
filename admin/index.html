@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Kamya · Admin</title>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Poppins:wght@300;400;500;600&family=Space+Mono&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+  <!-- LOGIN -->
+  <div id="login" class="login-wrap">
+    <form class="login-card" id="loginForm" autocomplete="off">
+      <h1>Kamya · Admin</h1>
+      <p class="muted">Sign in to manage the site.</p>
+      <label for="au">Username</label>
+      <input class="in" id="au" autocomplete="username" required />
+      <label for="ap">Password</label>
+      <div class="pw"><input class="in" id="ap" type="password" autocomplete="current-password" required />
+        <button type="button" class="pw-toggle" id="pwToggle" aria-label="Show password">👁</button></div>
+      <p class="err" id="loginErr" role="alert" aria-live="polite"></p>
+      <button class="btn solid" id="loginBtn" type="submit">Sign in</button>
+    </form>
+  </div>
+
+  <!-- APP -->
+  <div id="app" class="app hide">
+    <button class="drawer-toggle" id="drawerToggle" aria-label="Menu">☰</button>
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">Kamya<span>admin</span></div>
+      <nav id="nav">
+        <button data-tab="dashboard" class="active">Dashboard</button>
+        <button data-tab="visitors">Visitors</button>
+        <button data-tab="wishes">Wishes</button>
+        <button data-tab="sessions">Private Sessions</button>
+        <button data-tab="settings">Site Settings</button>
+        <button data-tab="access">Private Access</button>
+        <button data-tab="security">Security</button>
+        <button data-tab="audit">Audit Log</button>
+      </nav>
+      <button class="logout" id="logoutBtn">Log out</button>
+    </aside>
+    <main class="content" id="content"><div class="skeleton"></div></main>
+  </div>
+
+  <!-- confirm modal -->
+  <div class="modal hide" id="confirm">
+    <div class="modal-card">
+      <h3 id="confirmTitle">Are you sure?</h3>
+      <p id="confirmBody" class="muted"></p>
+      <div class="row"><button class="btn ghost" id="confirmNo">Cancel</button><button class="btn danger" id="confirmYes">Confirm</button></div>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+  <script src="admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+# never deploy private content or local/dev-only files
+private_part2/
+supabase/
+.env
+.env.local
+js/config.example.js
+README.md
+docs/
+tests/

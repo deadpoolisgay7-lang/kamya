@@ -1,0 +1,19 @@
+{
+  "name": "about-kamya",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "About Kamya — dark romantic profile experience. Single Node/Express server (Railway).",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "hash": "node scripts/hash.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.0",
+    "express": "^4.19.2"
+  }
+}

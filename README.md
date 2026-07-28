@@ -1,103 +1,129 @@
-# ✦ Kamya — an "About" gate that unlocks a birthday surprise on 13 August
+# About Kamya
 
-Two experiences in one site:
+A dark, romantic (Midnight Velvet & Rose Gold) profile experience:
+**loader → intro → role verification → public profile → (MYTH gateway | birthday)**,
+plus a secure **/admin** panel. Frontend is plain HTML/CSS/JS. Production data,
+auth, sessions and moderation run on a **same-origin Vercel `/api`** that talks to
+**Supabase** with the service-role key server-side. **No secret ever reaches the browser.**
 
-1. **The public gate** (`index.html`) — a luxurious dark, romantic "About Kamya" page. Name, age, city, an elegant quote, a profile photo, and **one button** → a premium modal with a live **countdown to 13 August**. It reveals *nothing* about the surprise.
-2. **The birthday experience** (`birthday.html` + gallery / letter / countdown / wishes) — the full cinematic pink experience. **Locked** until 13 August.
+## Role flow (important)
+- **Kamya** and **MYTH** each verify with their **own private code**, then enter the
+  **same** public profile. The UI shows *"You are Kamya 🎀"* or *"You are MYTH 🖤"*, and
+  **both** see the private **MYTH** gateway button + Part 2 placeholder. There is **one**
+  public profile — not two.
+- **Bhaiya / Female Friend**: enter a name → get a one-time **name code** → return later with it.
+- **Didi**: Urvashi-only, verified by a **private Didi code** (never a name). Public Didi is fixed:
+  *"URVASHI 🎀 — her only Didi 🫠"*.
+- **Male Friend**: blocked. **Unknown**: continues anonymously, never sees MYTH.
+- The MYTH area is guarded **server-side** (`/api/private-access`): `401` if unauthenticated,
+  `403` if the wrong role — not just hidden in CSS.
 
-### 🔓 How the automatic unlock works
-- Every visit checks the visitor's **local date**.
-- **Before 13 August** → only the gate + countdown show. Any attempt to open a birthday page (`birthday.html`, `gallery.html`, …) instantly redirects back to the gate.
-- **On/after 13 August** → the birthday experience unlocks automatically (no edits needed). The gate's button becomes **"Enter the Surprise"** and plays a cinematic **light-burst** transition into `birthday.html`. Once unlocked it stays unlocked (remembered in `localStorage`).
-- To preview the unlocked experience yourself without waiting: open the browser console on the gate and run `localStorage.setItem('kamya-unlocked','1')`, reload, click **Enter**. Run `localStorage.removeItem('kamya-unlocked')` to re-lock.
-
-> ⚠️ This is a client-side (static-site) lock — perfect for a surprise, but not military-grade. A determined person could change their clock or read the source. For a real gift audience that's totally fine.
-
-### ✎ Quick edits on the gate
-Open `index.html` and change the two marked lines: the **age** (`<b>17</b>`) and **city / country** (`Delhi, India`), and the quote if you like. The profile photo is `kamya-5.jpg`.
-
-## ▶️ How to run
-Open **`index.html`** via a local server (VS Code **Live Server**, or `python -m http.server`). Opening the file directly also works, but a server is smoothest for fonts/CDNs.
-
-> Needs internet the first time — GSAP, Lenis, Tailwind and Google Fonts load from CDNs (the gate itself is lighter and uses none of the heavy libs).
-
----
-
-## 📸 Add Kamya's photos (the only step you need to do)
-
-Drop your **7 photos** into `assets/images/` with these exact names. The site already knows where each one goes — this order is the layout I designed around, so keeping it gives the best result:
-
-| File name | Where it appears | Photo I picked for it |
-|-----------|------------------|-----------------------|
-| `kamya-5.jpg` | **Hero portrait** (big framed photo) | Braid + blue sky, hand on chin — the dreamiest shot |
-| `kamya-1.jpg` | Gallery — "main character energy" | Blue floral kurta + black cap in the car |
-| `kamya-2.jpg` | Gallery — "golden afternoon" | Mint tee, pink bows, sitting on the grass |
-| `kamya-3.jpg` | Gallery — "flower child" | Mint tee holding the red hibiscus |
-| `kamya-4.jpg` | Gallery — "soft & sweet" | Plumeria flower pout selfie |
-| `kamya-6.jpg` | Gallery — "a rose for a rose" | Looking up with the red rose |
-| `kamya-7.jpg` | Gallery — "certified cutie" | Yellow top, glasses + star clips |
-
-**Tips**
-- Keep them as `.jpg`. If yours are `.png`, either rename to `.jpg` or change the extensions in `index.html`.
-- Photos are shown with `object-fit: cover` / natural aspect ratios — **never stretched**, and faces are framed from the top so they're never cropped off.
-- Until you add them, each slot shows a soft *"♡ add photo"* gradient card (never a broken image).
+## Two run modes
+- **Localhost → dev-mode** (localStorage simulation, `DEV PREVIEW` badge). Test codes: `kamya`,
+  `myth`, `urvashi` (Didi). Never active on a real host.
+- **Any real host → production**: same-origin `/api` + Secure HttpOnly cookies. No localStorage auth,
+  no silent dev fallback.
 
 ---
 
-## 🎵 Music
-- Click the **music** button (top-right). It starts only after you click (browser autoplay rules).
-- By default it plays a soft, self-generated ambient piano-pad (royalty-free, works offline) with a live visualizer.
-- Prefer your own song? Drop an MP3 at **`assets/music/song.mp3`** and it'll use that automatically.
-
----
-
-## ✨ Hidden magic (easter eggs)
-- Type **`kamya`** anywhere → a rain of hearts + confetti.
-- **Double-click** the name "Kamya" on the welcome screen → a floating secret wish.
-- Move your mouse — the photos lean toward you, and a soft glow follows the cursor.
-- The **finale**: tap each candle to blow it out → then "Light up the sky" for fireworks. 🎆
-
----
-
-## 🔊 Sound
-- **Music** button (top-right) plays a soft synthesized ambient pad + live visualizer.
-- **Subtle SFX** play on real interactions (candles, hearts, fireworks, the finale) — procedural, royalty-free, and automatically silenced when the OS "reduce motion" setting is on.
-
-## ♿ Accessibility & performance
-- Full **keyboard navigation**: Tab through the gallery/candles/hearts, Enter/Space to activate, arrow keys + Esc in the lightbox (which traps focus and restores it on close).
-- Visible **focus rings** for keyboard users, a **skip-to-content** link, and ARIA labels/roles throughout.
-- Honours `prefers-reduced-motion` and `prefers-reduced-transparency`.
-- **LCP**: the hero image is preloaded with `fetchpriority="high"`. **CLS**: every image has intrinsic `width`/`height`, so nothing shifts as photos load. Below-the-fold photos lazy-load.
-
-## 🚀 Deployment (it's ready)
-Static site — drop the whole folder on Netlify, Vercel, GitHub Pages, Cloudflare Pages, etc. Included:
-`manifest.json` (installable PWA), `favicon.svg` + `favicon.ico` + PNG icons, a branded `assets/og-image.jpg` (Open Graph / Twitter card), `robots.txt`, `sitemap.xml`.
-
-> **One edit before deploy:** replace `https://your-domain.example` with your real URL in `index.html` (`<link rel="canonical">` + `og:`), `robots.txt`, and `sitemap.xml`.
-
-## 🗂 Structure
-```
-kamya/
-├── index.html          ← PUBLIC dark "About" gate (loads gate.css / gate.js)
-├── birthday.html       ← birthday home  ┐
-├── gallery.html        ← photo gallery  │  all locked until 13 Aug
-├── letter.html         ← the letter     │  (each redirects to the gate
-├── countdown.html      ← countdown page │   if opened while locked)
-├── wishes.html         ← wishes wall    ┘
-├── css/
-│   ├── gate.css        ← dark gate theme
-│   └── style.css       ← birthday theme
-├── js/
-│   ├── gate.js         ← unlock detection · countdown · transition
-│   └── script.js       ← birthday experience
-├── manifest.json · robots.txt · sitemap.xml · favicon.svg · favicon.ico
-├── assets/
-│   ├── images/   ← kamya-1.jpg … kamya-7.jpg  ✅
-│   ├── icons/    ← favicons (16–512px, apple-touch)
-│   ├── og-cover.jpg  ← neutral share image for the gate (no spoilers)
-│   ├── og-image.jpg  ← birthday share image
-│   └── music/    ← optional song.mp3 (set USE_CUSTOM_TRACK=true in script.js)
-└── README.md
+## 1) Local preview (no backend needed)
+```powershell
+cd "F:\TEST\PROJECTS\Bday\kamya"
+python -m http.server 5500
+# open http://localhost:5500  → dev-mode with the DEV PREVIEW panel
 ```
 
-Made with love. ♡
+## 2) Create Supabase + run migrations
+```powershell
+npm i -g supabase
+supabase login
+supabase link --project-ref YOUR_PROJECT_REF
+supabase db push   # runs 0001, 0002, 0003
+```
+
+## 3) Generate secure hashes (scrypt)
+```powershell
+node scripts/hash.mjs "YOUR-KAMYA-CODE"     # → KAMYA_CODE_HASH
+node scripts/hash.mjs "YOUR-MYTH-CODE"      # → MYTH_CODE_HASH
+node scripts/hash.mjs "YOUR-DIDI-CODE"      # → DIDI_CODE_HASH
+node scripts/hash.mjs "YOUR-ADMIN-PASSWORD" # → ADMIN_PASSWORD_HASH
+```
+
+## 4) Set environment variables (Vercel → Settings → Environment Variables)
+See `.env.example`. Required:
+`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `KAMYA_CODE_HASH`, `MYTH_CODE_HASH`,
+`DIDI_CODE_HASH`, `SESSION_SECRET`, `RATE_LIMIT_SECRET`,
+`ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH`, `ADMIN_SESSION_SECRET`, `ALLOWED_ORIGINS`.
+**Never** put any of these in the frontend, git, or the README.
+
+## 5) Run locally with the real server (same as production)
+```powershell
+npm install
+npm start            # → http://localhost:3000  (or $env:PORT)
+```
+One Express server (`server.js`) serves the frontend + `/admin` and mounts every `/api/*`
+route. It binds `0.0.0.0:$PORT`, exposes `/health`, sets security headers (CSP, HSTS, nosniff,
+frame-ancestors none, `/admin`+`/api` noindex), and never serves `.env`, `package.json`,
+`server.js`, or `api/` source.
+
+## 6) Deploy to Railway
+```powershell
+npm i -g @railway/cli
+railway login
+railway init            # or link an existing project
+railway up              # build + deploy (Nixpacks → npm start)
+```
+- Set the env vars (below) in **Railway → Variables**. Add `NODE_ENV=production`.
+- `railway.json` sets `startCommand: npm start` and `healthcheckPath: /health`.
+- **HTTPS cookies:** the server calls `app.set('trust proxy', 1)`, so Secure + SameSite=Lax
+  cookies work behind Railway's TLS proxy automatically.
+- **CORS:** the site is same-origin, so it "just works". Railway's public domain and any
+  custom domain are auto-allowed; add extra origins via `ALLOWED_ORIGINS` (comma-separated).
+- Replace `https://your-domain.example` in `index.html`, `robots.txt`, `sitemap.xml` with your
+  Railway/custom domain.
+
+> Vercel files (`vercel.json`, `.vercelignore`) are kept but unused on Railway — they don't
+> conflict. Delete them if you never plan to use Vercel.
+
+## 7) Frontend config
+Copy `js/config.example.js` → `js/config.js`. It holds **no secrets** — just `API_BASE` (`/api`),
+optional `SITE_URL`, and `BIRTHDAY_ISO`. On Railway the frontend and API share one origin, so the
+default `/api` is correct out of the box.
+
+---
+
+## Admin panel  ·  `/admin`
+- Not linked publicly, `noindex`. Separate login (username + `ADMIN_PASSWORD_HASH`), **not**
+  Kamya/MYTH/Didi codes. HttpOnly cookie session (8h), CSRF on every mutation, rate-limit + lockout.
+- Tabs: **Dashboard, Visitors, Wishes, Private Sessions, Site Settings, Private Access,
+  Security, Audit Log.**
+- Do: approve/block/delete visitors, rename, revoke sessions; approve/hide/delete wishes (bulk);
+  revoke Kamya/MYTH/Didi/all sessions; edit site settings & birthday date (with confirm + UTC preview);
+  rotate Kamya/MYTH/Didi codes (scrypt, never shown); review security events; read the immutable audit log.
+- Recover from admin lockout: clear recent `admin_login_fail` rows in Supabase, or run
+  `select public.cleanup_expired();`. Reset admin password: regenerate `ADMIN_PASSWORD_HASH` and redeploy.
+
+---
+
+## Birthday (Asia/Kolkata, server-authoritative)
+- Unlock: **13 Aug 2026 00:00 IST**, stored in `site_settings.birthday_iso`.
+- Before unlock: age shows **14**, quote *"At 14"*, wishes rejected **server-side** (even via direct API);
+  changing your PC clock or opening any old page does **not** bypass it.
+- After unlock: age **15**, quote *"At 15"*, public wishes open. Wishes are sanitized, length-limited
+  (name 2–40, message 3–280), rate-limited, honeypot-protected, and escaped on render.
+
+## Security model (summary)
+- Service-role key + code hashes + session secrets live **only** in Vercel env.
+- Private codes: scrypt (salted, slow), constant-time compare, generic failures, lockout, no code logged.
+- Sessions: opaque tokens; only `sha256(token)` stored; Secure HttpOnly SameSite=Lax cookies; CSRF double-submit.
+- RLS on every table with **no** anon policies; all access via the service role in `/api`.
+- Rate-limit IDs are **hashed** (IP+UA + secret) — raw IPs are never stored.
+- Retired pages + the 7 private photos are moved to `private_part2/` (git-ignored, not deployed).
+
+## Manual QA checklist
+Kamya login · MYTH login · Didi code · Bhaiya register + return code · duplicate rejected ·
+Male Friend blocked · Unknown continues · MYTH hidden for others · `/api/private-access` 401/403 ·
+age 14 before / 15 after · wishes blocked before unlock · wish XSS escaped · admin login + lockout ·
+admin CSRF rejection · visitor approve/block/delete · wish approve/hide/delete · session revoke ·
+code rotate · settings update · audit entries created · mobile layouts · no console errors ·
+no service-role key in the browser bundle.

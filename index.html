@@ -1,9 +1,9 @@
 <!--
   ═══════════════════════════════════════════════════════════════
-   KAMYA · "About" Gate  (public landing)
-   A luxurious dark-romantic page. The birthday experience stays
-   hidden behind this until 13 August, then unlocks automatically.
-   Loads ONLY gate.css / gate.js — the birthday theme is separate.
+   KAMYA · "About" experience  ·  Part 1
+   Flow: loader → intro → verify → profile → (myth | birthday)
+   Dark romantic. Backend via Supabase (or localhost dev-mode).
+   Loads: app.css · config.js · backend.js · loader.js · cursor.js · app.js
   ═══════════════════════════════════════════════════════════════
 -->
 <!DOCTYPE html>
@@ -11,24 +11,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <!-- Pre-paint guard: hide content until the smart loader reveals it (no FOUC). Self-clears after 12s as a failsafe. -->
+  <!-- Pre-paint guard: hide content until the smart loader reveals it (no FOUC). Self-clears after 12s. -->
   <style>html.kml-pre{overflow:hidden}html.kml-pre body>*:not(#kamya-loader){visibility:hidden!important}</style>
   <script>document.documentElement.classList.add('kml-pre');setTimeout(function(){document.documentElement.classList.remove('kml-pre')},12000);</script>
+
   <title>Kamya</title>
-  <meta name="description" content="Kamya — a little corner of the internet. Something is coming." />
+  <meta name="description" content="Kamya — a little corner of the internet." />
   <meta name="theme-color" content="#0D0B14" />
   <link rel="canonical" href="https://your-domain.example/" />
-
-  <!-- Open Graph / Twitter — NEUTRAL, reveals nothing -->
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Kamya" />
   <meta property="og:description" content="Some souls are simply written in starlight." />
   <meta property="og:image" content="assets/og-cover.jpg" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Kamya" />
-  <meta name="twitter:description" content="Some souls are simply written in starlight." />
   <meta name="twitter:image" content="assets/og-cover.jpg" />
 
   <link rel="icon" href="favicon.ico" sizes="48x48" />
@@ -38,69 +33,184 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,500&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Poppins:wght@300;400;500&family=Great+Vibes&display=swap" rel="stylesheet" />
-  <link rel="preload" as="image" href="assets/images/kamya-5.jpg" fetchpriority="high" />
+  <!-- Poppins (body) · Playfair (KAMYA display) · Unbounded (MYTH) · Space Mono (devotion) · Cormorant · Great Vibes -->
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,500&family=Poppins:wght@300;400;500;600&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Unbounded:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="css/gate.css?v=1" />
+  <link rel="preload" as="image" href="assets/images/kamya-profile.jpg" fetchpriority="high" />
+  <link rel="stylesheet" href="css/app.css?v=1" />
 </head>
 
-<body class="gate-body">
-  <!-- ambient layers -->
-  <div class="gate-aurora" aria-hidden="true"><span class="b1"></span><span class="b2"></span><span class="b3"></span></div>
-  <canvas id="gateStars" class="gate-stars" aria-hidden="true"></canvas>
-  <div class="gate-grain" aria-hidden="true"></div>
-  <div class="gate-vignette" aria-hidden="true"></div>
+<body>
+  <!-- ambient background -->
+  <div class="aurora" aria-hidden="true"><span class="b1"></span><span class="b2"></span><span class="b3"></span></div>
+  <canvas id="stars" class="stars" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
 
-  <!-- landing card -->
-  <main class="gate-wrap">
-    <section class="gate-card">
-      <div class="gate-photo">
-        <img src="assets/images/kamya-5.jpg" alt="Kamya" width="720" height="1280" fetchpriority="high"
-             onerror="this.parentElement.classList.add('img-missing')" />
+  <main id="app">
+
+    <!-- ════════ STEP 1 · INTRO ════════ -->
+    <section class="screen center" id="screen-intro" aria-label="Introduction">
+      <div class="intro-inner">
+        <p class="intro-lead">In a world of billions,<br>this space belongs only to my love</p>
+        <h1 class="intro-name">KAMYA</h1>
+        <p class="intro-by">By — <b>MYTH</b></p>
+        <p class="devotion mono">This domain was bought not just to celebrate a day, but to house a lifetime of devotion. A digital sanctuary for the girl who became my entire universe.</p>
+        <div class="intro-next"><button class="btn solid" id="introNext" type="button">Next →</button></div>
       </div>
-      <p class="gate-kicker">· about ·</p>
-      <h1 class="gate-name">Kamya</h1>
-      <!-- ✎ EDIT age / city / country here -->
-      <p class="gate-meta"><b>17</b> &nbsp;·&nbsp; Delhi, India</p>
-      <div class="gate-rule" aria-hidden="true"></div>
-      <p class="gate-quote">&ldquo;Some souls are simply written in starlight.&rdquo;</p>
-      <div class="gate-rule" aria-hidden="true"></div>
-      <button class="gate-btn" id="gateBtn" aria-haspopup="dialog">
-        <span class="dot" aria-hidden="true"></span>
-        <span id="gateBtnLabel">Something is Coming</span>
-      </button>
     </section>
+
+    <!-- ════════ STEP 3 · PROFILE ════════ -->
+    <section class="screen" id="screen-profile" aria-label="About Kamya">
+      <div class="wrap">
+        <div class="topbar">
+          <span class="brand">Kamya</span>
+          <span class="who" id="who"></span>
+          <button class="linkish" id="logoutLink" type="button" title="Start over">switch role</button>
+        </div>
+
+        <!-- profile hero -->
+        <div class="pfp-hero">
+          <div class="pfp-behind" aria-hidden="true">SHE’S<span class="b2">MINE</span></div>
+          <div class="pfp-glow" aria-hidden="true"></div>
+          <div class="pfp">
+            <img src="assets/images/kamya-profile.jpg" alt="Kamya" width="720" height="1280" fetchpriority="high"
+                 onerror="this.closest('.pfp').style.background='linear-gradient(135deg,#2a1e2c,#3a2740)'" />
+          </div>
+        </div>
+
+        <!-- profile text -->
+        <section class="card glass profile-say" aria-label="Introduction from Kamya">
+          <p class="big">Hiee there! 👀</p>
+          <p>Well, myself Kamya ✨🎀, ifykyk… 😁</p>
+          <p>My current age is <b data-age>14</b> 🤧</p>
+          <p>Wish me happy birthday on 13th of August 🫠</p>
+          <p>And I live in NOIDA, Delhi 🇮🇳!</p>
+          <p>Studying in 8th grade… 😭</p>
+          <span class="pill">Leo season baby 🦁</span>
+        </section>
+
+        <!-- further info -->
+        <div class="sec-head"><h3>Further info <span class="em">👀</span></h3></div>
+        <div class="info-grid">
+          <div class="info-card glass"><div class="k">Zodiac</div><div class="v">Leo 🦁</div></div>
+          <div class="info-card glass"><div class="k">Current mood</div><div class="v">It may have changed right now 😶🙄😂</div></div>
+          <div class="info-card glass"><div class="k">Obsessed with</div><div class="v">Music, cars, dramas, and much more 😭👍🏻</div></div>
+          <div class="info-card glass"><div class="k">Currently with</div><div class="v">ME, MYSELF and MYTH 🫠🎀!!</div></div>
+          <div class="info-card glass"><div class="k">Favourite pastime</div><div class="v">Knowing something unknown to me 😁</div></div>
+          <div class="info-card glass"><div class="k">Aspiration</div><div class="v">To be a… umm, 10th ke baad sochungi 😭👍🏻</div></div>
+          <div class="info-card glass" style="grid-column:1/-1"><div class="k">Motto</div><div class="v">Study hard, but chill harder 🤣😂!</div></div>
+        </div>
+
+        <!-- ending quote -->
+        <section class="card quote glass" aria-label="A note">
+          <p class="q">“At <b data-age>14</b>, I’m just a girl with a galaxy of dreams in her head and a phone full of memes. Remember—you’re not lost, you’re just on a detour to something greater. Keep shining, hehe..! 🌸✨”</p>
+          <p class="q" style="margin-top:1rem">Always remember:<br>Stay kind, stay messy, stay you! 🫶🏻🌈</p>
+          <p class="r">— Kamya</p>
+        </section>
+
+        <!-- visitor directory -->
+        <div class="sec-head"><h3>Her <span class="em">Bhaiyas</span></h3><p>the brothers she claims 🧑</p></div>
+        <div id="bhaiyaList"><p class="dir-empty">No names here yet ✨</p></div>
+
+        <div class="sec-head"><h3>Her Only <span class="em">Didi</span></h3></div>
+        <div class="didi-only">URVASHI 🎀 — her only Didi 🫠</div>
+
+        <div class="sec-head"><h3>Her <span class="em">Female Friends</span></h3><p>the girls in her corner 🌸</p></div>
+        <div id="femaleList"><p class="dir-empty">No names here yet ✨</p></div>
+
+        <!-- MYTH private gateway (hidden unless Kamya / MYTH) -->
+        <div class="myth-wrap hide" id="mythWrap">
+          <button class="btn btn-myth" id="mythBtn" type="button">MYTH <span class="lk" aria-hidden="true">✦</span></button>
+        </div>
+
+        <!-- birthday teaser -->
+        <section class="teaser glass" aria-label="Something is coming">
+          <h3>Something is coming soon 👀😋</h3>
+          <div class="cd" role="timer" aria-label="Countdown to Kamya's birthday">
+            <div class="cd-cell"><span class="cd-num" id="cd-d">00</span><span class="cd-lab">days</span></div>
+            <div class="cd-cell"><span class="cd-num" id="cd-h">00</span><span class="cd-lab">hours</span></div>
+            <div class="cd-cell"><span class="cd-num" id="cd-m">00</span><span class="cd-lab">mins</span></div>
+            <div class="cd-cell"><span class="cd-num" id="cd-s">00</span><span class="cd-lab">secs</span></div>
+          </div>
+          <button class="btn" id="bdayBtn" type="button" disabled>Locked 🔒</button>
+        </section>
+      </div>
+    </section>
+
+    <!-- ════════ MYTH GATEWAY (protected placeholder) ════════ -->
+    <section class="screen center" id="screen-myth" aria-label="MYTH — private">
+      <div class="gateway">
+        <div class="lock" aria-hidden="true">🔒</div>
+        <h2>Part 2 is being prepared…</h2>
+        <p>This space will hold Kamya and MYTH’s private memories.</p>
+        <button class="btn ghost" id="mythBack" type="button">‹ Back</button>
+      </div>
+    </section>
+
+    <!-- ════════ BIRTHDAY (public, unlocks 13 Aug) ════════ -->
+    <section class="screen" id="screen-birthday" aria-label="Happy Birthday Kamya">
+      <div class="bday">
+        <h1 class="bday-title">Happy Birthday,<br>Kamya 🎀</h1>
+        <p class="bday-sub">the whole sky is celebrating you tonight ✨</p>
+
+        <div class="cake" aria-hidden="true">
+          <span class="candle"><span class="flame"></span></span>
+          <span class="l lt"></span><span class="l lb"></span><span class="plate"></span>
+        </div>
+
+        <form class="wish-form card glass" id="wishForm" aria-label="Leave a birthday wish" novalidate>
+          <div class="field"><label for="wishName">your name</label>
+            <input class="input" id="wishName" minlength="2" maxlength="40" required autocomplete="name" placeholder="Your name" aria-describedby="wishFeedback" /></div>
+          <div class="field"><label for="wishMsg">your wish</label>
+            <textarea class="input" id="wishMsg" minlength="3" maxlength="280" required rows="3" placeholder="Write something sweet…" aria-describedby="wishFeedback"></textarea></div>
+          <!-- honeypot: hidden from humans; bots fill it and get silently dropped -->
+          <input type="text" id="wishHp" name="website" class="sr-only" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <p id="wishFeedback" class="verr" role="status" aria-live="polite"></p>
+          <div class="row"><button class="btn solid" type="submit">Send wish 💌</button></div>
+        </form>
+
+        <div class="sec-head"><h3>Her <span class="em">Wishes</span></h3></div>
+        <div class="wish-list" id="wishList"><p class="dir-empty">Be the first to wish her ✨</p></div>
+
+        <div style="text-align:center;margin-top:2rem"><button class="btn ghost" onclick="location.hash='#profile'" type="button">‹ Back to profile</button></div>
+      </div>
+    </section>
+
   </main>
 
-  <!-- premium modal -->
-  <div class="gate-modal" id="gateModal" role="dialog" aria-modal="true" aria-label="A special moment" aria-hidden="true">
-    <div class="gate-modal-card">
-      <button class="gate-close" id="gateClose" aria-label="Close">✕</button>
-      <span class="gate-spark" aria-hidden="true">✨</span>
-      <h2>Something beautiful<br>is waiting…</h2>
-      <p class="unlock-on">This surprise will unlock on</p>
-      <p class="unlock-date">13 August</p>
-
-      <div class="gate-countdown" role="timer" aria-label="Time until the surprise unlocks">
-        <div class="gate-cd-cell"><span class="gate-cd-num" id="g-d">00</span><span class="gate-cd-label">days</span></div>
-        <div class="gate-cd-cell"><span class="gate-cd-num" id="g-h">00</span><span class="gate-cd-label">hours</span></div>
-        <div class="gate-cd-cell"><span class="gate-cd-num" id="g-m">00</span><span class="gate-cd-label">mins</span></div>
-        <div class="gate-cd-cell"><span class="gate-cd-num" id="g-s">00</span><span class="gate-cd-label">secs</span></div>
-      </div>
-
-      <p class="gate-until gate-locked">Until then… <b>stay curious.</b> <span class="eyes">👀</span></p>
-      <button class="gate-btn gate-enter" id="gateEnter"><span>Enter the Surprise&nbsp;✨</span></button>
+  <!-- verification modal -->
+  <div class="modal" id="verifyModal" role="dialog" aria-modal="true" aria-label="Who are you to Kamya?" aria-hidden="true">
+    <div class="modal-card glass">
+      <button class="modal-close" id="verifyClose" aria-label="Close">✕</button>
+      <div id="verifyBody"></div>
     </div>
   </div>
 
-  <!-- cinematic transition overlay -->
-  <div class="gate-transition" id="gateTransition" aria-hidden="true">
-    <span class="gate-flash"></span>
-    <span class="gate-burst"></span>
+  <!-- confetti (birthday) -->
+  <canvas id="bdayFx" class="bday-fx" aria-hidden="true"></canvas>
+
+  <!-- dev preview (localhost only) -->
+  <button class="dev-badge hide" id="devBadge" type="button" aria-label="Dev preview panel"><span class="dt"></span> Dev Preview</button>
+  <div class="dev-panel glass" id="devPanel" aria-label="Dev preview controls">
+    <h4>Dev Preview</h4>
+    <p class="lbl">Simulate role</p>
+    <div class="drow">
+      <button data-dev="public" type="button">Public / reset</button>
+      <button data-dev="visitor" type="button">Unknown</button>
+      <button data-dev="kamya" type="button">Kamya</button>
+      <button data-dev="myth" type="button">MYTH</button>
+    </div>
+    <p class="lbl">Birthday state (local only)</p>
+    <div class="drow"><button data-dev="unlock" type="button">Birthday: LOCKED</button></div>
+    <div class="drow"><button data-dev="reset" type="button">Clear all dev data</button></div>
   </div>
 
+  <!-- scripts (order matters: config → backend → loader → cursor → app) -->
+  <script defer src="js/config.js?v=1"></script>
+  <script defer src="js/backend.js?v=1"></script>
   <script defer src="js/loader.js?v=1"></script>
   <script defer src="js/cursor.js?v=1"></script>
-  <script defer src="js/gate.js?v=1"></script>
+  <script defer src="js/app.js?v=1"></script>
 </body>
 </html>
