@@ -11,9 +11,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <!-- Pre-paint guard: hide content until the smart loader reveals it (no FOUC). Self-clears after 12s. -->
+  <!-- Pre-paint guard: hide content until the smart loader reveals it (no FOUC). Self-clears after 12s.
+       Inline <style> is allowed by CSP (style-src includes 'unsafe-inline'); the guard JS is EXTERNAL so
+       script-src can stay strict ('self', no inline scripts). -->
   <style>html.kml-pre{overflow:hidden}html.kml-pre body>*:not(#kamya-loader){visibility:hidden!important}</style>
-  <script>document.documentElement.classList.add('kml-pre');setTimeout(function(){document.documentElement.classList.remove('kml-pre')},12000);</script>
+  <script src="js/preload-guard.js"></script>
 
   <title>Kamya</title>
   <meta name="description" content="Kamya — a little corner of the internet." />
@@ -37,7 +39,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,500&family=Poppins:wght@300;400;500;600&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Unbounded:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <link rel="preload" as="image" href="assets/images/kamya-profile.jpg" fetchpriority="high" />
-  <link rel="stylesheet" href="css/app.css?v=3" />
+  <link rel="stylesheet" href="css/app.css?v=4" />
 </head>
 
 <body>
@@ -80,8 +82,7 @@
           <div class="pfp-behind" aria-hidden="true">SHE’S<span class="b2">MINE</span></div>
           <div class="pfp-glow" aria-hidden="true"></div>
           <div class="pfp">
-            <img src="assets/images/kamya-profile.jpg" alt="Kamya" width="720" height="1280" fetchpriority="high"
-                 onerror="this.closest('.pfp').style.background='linear-gradient(135deg,#2a1e2c,#3a2740)'" />
+            <img src="assets/images/kamya-profile.jpg" alt="Kamya" width="720" height="1280" fetchpriority="high" id="pfpImg" />
           </div>
         </div>
 
@@ -155,31 +156,132 @@
     </section>
 
     <!-- ════════ BIRTHDAY (public, unlocks 13 Aug) ════════ -->
-    <section class="screen" id="screen-birthday" aria-label="Happy Birthday Kamya">
-      <div class="bday">
-        <h1 class="bday-title">Happy Birthday,<br>Kamya 🎀</h1>
-        <p class="bday-sub">the whole sky is celebrating you tonight ✨</p>
+    <section class="screen" id="screen-birthday" aria-label="Kamya's birthday journey">
+      <div class="bj-journey" id="bjJourney">
 
-        <div class="cake" aria-hidden="true">
-          <span class="candle"><span class="flame"></span></span>
-          <span class="l lt"></span><span class="l lb"></span><span class="plate"></span>
-        </div>
+        <!-- 2 · INTRO -->
+        <section class="bj bj-intro" aria-label="It's her birthday">
+          <div class="bj-center bj-reveal">
+            <p class="bj-kicker">It's her birthday 🥳</p>
+            <h1 class="bj-h1"><span class="bj-happy">HAPPY BIRTHDAY</span><span class="bj-name">KAMYA</span></h1>
+          </div>
+          <div class="bj-scroll" aria-hidden="true"><span>scroll</span><span class="bj-scroll-line"></span></div>
+        </section>
 
-        <form class="wish-form card glass" id="wishForm" aria-label="Leave a birthday wish" novalidate>
-          <div class="field"><label for="wishName">your name</label>
-            <input class="input" id="wishName" minlength="2" maxlength="40" required autocomplete="name" placeholder="Your name" aria-describedby="wishFeedback" /></div>
-          <div class="field"><label for="wishMsg">your wish</label>
-            <textarea class="input" id="wishMsg" minlength="3" maxlength="280" required rows="3" placeholder="Write something sweet…" aria-describedby="wishFeedback"></textarea></div>
-          <!-- honeypot: hidden from humans; bots fill it and get silently dropped -->
-          <input type="text" id="wishHp" name="website" class="sr-only" tabindex="-1" autocomplete="off" aria-hidden="true" />
-          <p id="wishFeedback" class="verr" role="status" aria-live="polite"></p>
-          <div class="row"><button class="btn solid" type="submit">Send wish 💌</button></div>
-        </form>
+        <!-- 3 · GRAND HERO -->
+        <section class="bj bj-hero" aria-label="Happy Birthday Kamya">
+          <div class="bj-hero-glow" aria-hidden="true"></div>
+          <div class="bj-center bj-reveal">
+            <h2 class="bj-hero-title">Happy Birthday, Kamya 🎀</h2>
+            <p class="bj-hero-sub">Today, the world gets to celebrate someone truly special.</p>
+          </div>
+        </section>
 
-        <div class="sec-head"><h3>Her <span class="em">Wishes</span></h3></div>
-        <div class="wish-list" id="wishList"><p class="dir-empty">Be the first to wish her ✨</p></div>
+        <!-- 4 · INTERACTIVE CAKE -->
+        <section class="bj bj-cakewrap" aria-label="Make a wish">
+          <div class="bj-reveal bj-cake-inner">
+            <h3 class="bj-h3">Make a wish 🎂</h3>
+            <div class="cake big" id="bdayCake">
+              <div class="cake-glow" aria-hidden="true"></div>
+              <span class="candle c1"><span class="flame"></span></span>
+              <span class="candle c2"><span class="flame"></span></span>
+              <span class="candle c3"><span class="flame"></span></span>
+              <span class="l lt"></span><span class="l lb"></span><span class="plate"></span>
+            </div>
+            <div class="bj-cake-btns">
+              <button class="btn" id="cakeWishBtn" type="button">Make a wish</button>
+              <button class="btn solid" id="cakeBlowBtn" type="button">Blow the candles</button>
+              <button class="btn ghost hide" id="cakeResetBtn" type="button">Replay ↺</button>
+            </div>
+            <p class="bj-cake-msg" id="cakeMsg" role="status" aria-live="polite"></p>
+          </div>
+        </section>
 
-        <div style="text-align:center;margin-top:2rem"><button class="btn ghost" onclick="location.hash='#profile'" type="button">‹ Back to profile</button></div>
+        <!-- 5 · LETTER -->
+        <section class="bj bj-letter" aria-label="A letter for Kamya">
+          <article class="bj-letter-card glass bj-reveal">
+            <p class="bj-letter-date">Dear Kamya,</p>
+            <p>Today is not just about another year passing.</p>
+            <p>It is about celebrating your laughter, your chaos, your dreams, your kindness, and every little thing that makes you uniquely you.</p>
+            <p>May this year bring you more reasons to smile, more memories worth keeping, and more moments that feel like magic.</p>
+            <p>Keep shining, keep dreaming, and never stop being exactly who you are.</p>
+            <p class="bj-letter-sign">Happy Birthday, Kamya 🎀</p>
+          </article>
+        </section>
+
+        <!-- 6 · PROTECTED GALLERY -->
+        <section class="bj bj-gallery" aria-label="Photo gallery">
+          <div class="bj-reveal" style="text-align:center"><h3 class="bj-h3">Seven little glimpses of the birthday girl 🎀</h3></div>
+          <div class="bj-grid" id="bdayGallery" role="list"><p class="dir-empty" id="galleryState">Loading her moments…</p></div>
+        </section>
+
+        <!-- 7 · REASONS -->
+        <section class="bj bj-reasons" aria-label="Reasons she is special">
+          <div class="bj-reveal" style="text-align:center"><h3 class="bj-h3">Reasons she's special ✨</h3></div>
+          <div class="bj-reason-grid">
+            <div class="bj-reason bj-reveal glass"><span class="ri">😊</span><h4>Her smile</h4><p>The kind that quietly makes a whole room warmer.</p></div>
+            <div class="bj-reason bj-reveal glass"><span class="ri">⚡</span><h4>Her energy</h4><p>She lights up ordinary days without even trying.</p></div>
+            <div class="bj-reason bj-reveal glass"><span class="ri">🔍</span><h4>Her curiosity</h4><p>Always chasing the next unknown thing to learn.</p></div>
+            <div class="bj-reason bj-reveal glass"><span class="ri">😭</span><h4>Her dramatic moments</h4><p>Iconic. Unmatched. Never a dull second.</p></div>
+            <div class="bj-reason bj-reveal glass"><span class="ri">🎵</span><h4>Her love for music</h4><p>A soundtrack for every single mood.</p></div>
+            <div class="bj-reason bj-reveal glass"><span class="ri">🚗</span><h4>Her obsession with cars</h4><p>Ask her anything — she probably knows it.</p></div>
+            <div class="bj-reason bj-reveal glass"><span class="ri">🌙</span><h4>Her dreams</h4><p>Big, brave, and entirely her own.</p></div>
+            <div class="bj-reason bj-reveal glass"><span class="ri">🎀</span><h4>Her personality</h4><p>Wonderfully, unmistakably one of a kind.</p></div>
+            <div class="bj-reason bj-reveal glass"><span class="ri">✨</span><h4>Her little magic</h4><p>She makes ordinary moments feel memorable.</p></div>
+          </div>
+        </section>
+
+        <!-- 8 · INTERACTIVE MOMENTS -->
+        <section class="bj bj-moments" aria-label="Little birthday surprises">
+          <div class="bj-reveal" style="text-align:center"><h3 class="bj-h3">Tap the balloons 🎈</h3><p class="bj-sub">a tiny wish hides in each one</p></div>
+          <div class="bj-balloons" id="bjBalloons" aria-label="Balloons with hidden notes"></div>
+          <p class="bj-note" id="bjNote" role="status" aria-live="polite"></p>
+        </section>
+
+        <!-- 9 · WISH FORM -->
+        <section class="bj bj-wishform" aria-label="Send a birthday wish">
+          <div class="bj-reveal bj-form-wrap">
+            <h3 class="bj-h3" style="text-align:center">Send her a wish 🎀</h3>
+            <form class="wish-form card glass" id="wishForm" aria-label="Leave a birthday wish" novalidate>
+              <div class="field"><label for="wishName">your name</label>
+                <input class="input" id="wishName" minlength="2" maxlength="40" required autocomplete="name" placeholder="Your name" aria-describedby="wishFeedback" /></div>
+              <div class="field"><label for="wishMsg">your wish <span class="bj-count" id="wishCount">0/280</span></label>
+                <textarea class="input" id="wishMsg" minlength="3" maxlength="280" required rows="3" placeholder="Write something sweet…" aria-describedby="wishFeedback"></textarea></div>
+              <input type="text" id="wishHp" name="website" class="sr-only" tabindex="-1" autocomplete="off" aria-hidden="true" />
+              <p id="wishFeedback" class="verr" role="status" aria-live="polite"></p>
+              <div class="row"><button class="btn solid" type="submit">Send my wish 🎀</button></div>
+            </form>
+          </div>
+        </section>
+
+        <!-- 10 · WISHES WALL -->
+        <section class="bj bj-wall" aria-label="Wishes wall">
+          <div class="bj-reveal" style="text-align:center"><h3 class="bj-h3">Her wishes wall 💌</h3></div>
+          <div class="wish-list bj-wall-grid" id="wishList"><p class="dir-empty">No wishes yet… yours could be the first ✨</p></div>
+          <div style="text-align:center;margin-top:1.2rem"><button class="btn ghost hide" id="wishMoreBtn" type="button">Load more</button></div>
+        </section>
+
+        <!-- 11 · ENDING -->
+        <section class="bj bj-ending" aria-label="A final wish">
+          <div class="bj-center bj-reveal">
+            <p class="bj-kicker">Another chapter begins…</p>
+            <h2 class="bj-ending-title">May this year be softer, brighter and more beautiful than the last.</h2>
+            <p class="bj-ending-final">Happy Birthday, Kamya 🎀</p>
+            <div class="bj-ending-btns">
+              <button class="btn solid" id="celebrateAgain" type="button">Celebrate again</button>
+              <button class="btn ghost" id="backToAbout" type="button">Back to About Kamya</button>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- gallery lightbox -->
+      <div class="bj-lightbox" id="bjLightbox" role="dialog" aria-modal="true" aria-label="Photo viewer" aria-hidden="true">
+        <button class="bj-lb-close" id="bjLbClose" aria-label="Close">✕</button>
+        <button class="bj-lb-nav bj-lb-prev" id="bjLbPrev" aria-label="Previous">‹</button>
+        <img class="bj-lb-img" id="bjLbImg" src="" alt="" />
+        <button class="bj-lb-nav bj-lb-next" id="bjLbNext" aria-label="Next">›</button>
       </div>
     </section>
 
@@ -217,6 +319,6 @@
   <script defer src="js/backend.js?v=1"></script>
   <script defer src="js/loader.js?v=1"></script>
   <script defer src="js/cursor.js?v=1"></script>
-  <script defer src="js/app.js?v=3"></script>
+  <script defer src="js/app.js?v=4"></script>
 </body>
 </html>

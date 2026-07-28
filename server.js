@@ -28,7 +28,8 @@ app.use((err, req, res, next) => { // malformed JSON → clean 400
 /* ── global security headers (replicates the old vercel.json) ── */
 const IS_PROD = process.env.NODE_ENV === 'production' || !!process.env.RAILWAY_ENVIRONMENT || !!process.env.RAILWAY_PROJECT_ID;
 const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
-  "font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'";
+  "font-src https://fonts.gstatic.com; img-src 'self' data: https://*.supabase.co; connect-src 'self' https://*.supabase.co; " +
+  "media-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'";
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
@@ -59,6 +60,10 @@ async function mount(routePath, modulePath) {
 const routes = [
   ['/api/server-time', './api/server-time.js'],
   ['/api/birthday-status', './api/birthday-status.js'],
+  ['/api/birthday/status', './api/birthday-status.js'],
+  ['/api/birthday/photos', './api/birthday-photos.js'],
+  ['/api/birthday/photo/:id', './api/birthday-photo.js'],
+  ['/api/birthday/wishes', './api/birthday-wishes.js'],
   ['/api/role-verify', './api/role-verify.js'],
   ['/api/visitor-register', './api/visitor-register.js'],
   ['/api/visitor-login', './api/visitor-login.js'],
@@ -85,6 +90,11 @@ const routes = [
   ['/api/admin/birthday-preview/stop', './api/admin/birthday-preview.js'],
   ['/api/admin/birthday-preview/status', './api/admin/birthday-preview.js'],
   ['/api/admin/birthday-preview/clear-test', './api/admin/birthday-preview.js'],
+  ['/api/admin/birthday-photos', './api/admin/birthday-photos.js'],
+  ['/api/admin/birthday-photos/update', './api/admin/birthday-photos.js'],
+  ['/api/admin/birthday-photos/toggle', './api/admin/birthday-photos.js'],
+  ['/api/admin/birthday-photos/reorder', './api/admin/birthday-photos.js'],
+  ['/api/admin/birthday-test-wishes/delete-all', './api/admin/birthday-photos.js'],
 ];
 
 /* ── static frontend (explicit allow-list — never serves .env, api src, package.json, etc.) ── */

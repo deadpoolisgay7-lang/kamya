@@ -127,3 +127,73 @@ age 14 before / 15 after · wishes blocked before unlock · wish XSS escaped · 
 admin CSRF rejection · visitor approve/block/delete · wish approve/hide/delete · session revoke ·
 code rotate · settings update · audit entries created · mobile layouts · no console errors ·
 no service-role key in the browser bundle.
+
+---
+
+# 🎂 Birthday journey + protected 7-photo gallery
+
+The birthday experience is a multi-chapter journey (intro → hero → cake → letter →
+**protected gallery** → reasons → moments → wish form → wishes wall → ending). It opens ONLY when
+the server says so: real public unlock (13 Aug 2026, 00:00 Asia/Kolkata) **or** a valid admin
+preview session. The same gate protects every birthday API — photos, wishes, everything.
+
+## How the 7 photos are stored & authorized
+- Photos are **never** in the public static folder. Metadata lives in `birthday_photos`
+  (migration `0005`); the bytes live in a **private store**.
+- `GET /api/birthday/photos` → gated list; each item points at `GET /api/birthday/photo/:id`.
+- `GET /api/birthday/photo/:id` checks `effectiveUnlocked` (public OR valid preview):
+  **401 if locked**, then serves the image via a **short-lived Supabase signed URL** (prod) or
+  by **streaming from a private folder** (local). Preview images are sent `no-store` so access
+  dies with the preview session.
+
+## Local development (no Supabase Storage needed)
+The 7 photos are read from `server_private/birthday/kamya-1.jpg … kamya-7.jpg` (git-ignored, never
+served statically). They're already copied there from `private_part2/images/`. Nothing else to do
+locally — start the server, start a preview from `/admin`, open `/#birthday`.
+
+## Production: private Supabase Storage bucket (`birthday-private`)
+1. **Create the bucket** — Supabase Dashboard → **Storage** → **New bucket** → name
+   `birthday-private` → **uncheck "Public bucket"** (keep it private) → Create.
+2. **Upload the 7 images** with these exact object names (they match `birthday_photos.storage_path`):
+   ```
+   kamya-1.jpg  kamya-2.jpg  kamya-3.jpg  kamya-4.jpg  kamya-5.jpg  kamya-6.jpg  kamya-7.jpg
+   ```
+   (Storage → `birthday-private` → Upload files. Or with the CLI:)
+   ```powershell
+   # from the folder containing the 7 files
+   foreach ($n in 1..7) { supabase storage cp ".\kamya-$n.jpg" "ss:///birthday-private/kamya-$n.jpg" }
+   ```
+3. **Tell the server the bucket name** — add env var on Railway:
+   ```
+   BIRTHDAY_BUCKET=birthday-private
+   ```
+   With this set, `/api/birthday/photo/:id` returns a **60-second signed URL** instead of streaming.
+4. **Keep it private** — do NOT toggle the bucket public and do NOT add a public storage policy.
+   All access flows through the gated route + `createSignedUrl` (service-role, server-side only).
+5. **Match images to gallery IDs** — the seed in `0005` maps `storage_path` → order/alt. Reorder,
+   enable/disable, or rename alt text in **/admin → Birthday Preview → Birthday photos**.
+
+## Testing the gallery security (copy-paste)
+```powershell
+$B="https://your-app.up.railway.app"   # or http://localhost:3000
+# 1) locked (no preview): list 403, bytes 401
+curl.exe -s -o NUL -w "photos=%{http_code}`n" "$B/api/birthday/photos"
+curl.exe -s -o NUL -w "photo=%{http_code}`n"  "$B/api/birthday/photo/k1"
+# 2) during admin preview: log in at /admin, Start preview, then in that browser the gallery loads.
+#    Direct unauthorized URLs still 401/403 without the preview cookie.
+# 3) after real unlock (13 Aug): photos become public automatically — no redeploy.
+```
+
+## Birthday env vars
+| Var | Where | Purpose |
+|-----|-------|---------|
+| `BIRTHDAY_BUCKET` | Railway (optional) | Private Storage bucket name; if unset, the server streams from `server_private/birthday/` |
+
+## New in this update
+- **Migration:** `supabase/migrations/0005_birthday_journey.sql` (birthday_photos + `is_test` +
+  `birthday_journey_enabled` / `birthday_gallery_enabled` / `birthday_music_enabled` settings).
+- **API:** `/api/birthday/status`, `/api/birthday/photos`, `/api/birthday/photo/:id`,
+  `/api/birthday/wishes`, `/api/admin/birthday-photos` (+ `/update` `/toggle` `/reorder`),
+  `/api/admin/birthday-test-wishes/delete-all`.
+- **CSP fix:** the pre-paint guard is now an external file (`js/preload-guard.js`) and all inline
+  event handlers were removed — `script-src 'self'` stays strict (no `unsafe-inline`).

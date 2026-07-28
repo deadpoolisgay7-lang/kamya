@@ -191,7 +191,11 @@
            <a class="btn" id="pvOpen" href="/#birthday" target="_blank" rel="noopener">Open birthday preview ↗</a>
            <button class="btn danger" id="pvClear">Delete all test wishes</button>
          </div>
-       </div>`;
+       </div>
+       <h3 class="page-h" style="font-size:1.15rem;margin:1.6rem 0 .6rem">Birthday photos</h3>
+       <p class="muted">Order, enable/disable, and check upload status. Photos are served only through the gated route — URLs/tokens are never shown here.</p>
+       <div id="pvPhotos" style="margin-top:.8rem"><div class="skeleton" style="height:120px"></div></div>`;
+    loadPvPhotos();
     $('#pvStart').onclick = async () => {
       try {
         await api('/birthday-preview/start', { method: 'POST', body: { durationMinutes: Number($('#pvDur').value) || null, scope: $('#pvScope').value, allowTestWishes: $('#pvTest').checked } });
@@ -206,6 +210,33 @@
       if (!(await confirmAsk('Delete all test wishes', 'Every wish submitted during preview (is_test) is permanently removed.'))) return;
       try { await api('/birthday-preview/clear-test', { method: 'POST' }); toast('Test wishes cleared ✓', 'ok'); } catch (e) { toast(e.message, 'bad'); }
     };
+  }
+
+  async function loadPvPhotos() {
+    const box = document.getElementById('pvPhotos'); if (!box) return;
+    let d; try { d = await api('/birthday-photos'); } catch (e) { box.innerHTML = `<p class="muted">${esc(e.message)}</p>`; return; }
+    const rows = d.photos || [];
+    box.innerHTML =
+      `<p class="muted" style="margin-bottom:.6rem">Storage: <b>${esc(d.bucket)}</b> — ${rows.filter(p => p.present).length}/${rows.length} present</p>
+       <div class="tbl-wrap"><table><thead><tr><th>#</th><th>Photo</th><th>Alt</th><th>Status</th><th>Actions</th></tr></thead><tbody>` +
+      rows.map((p, i) => `<tr>
+        <td>${p.order}</td><td>${esc(p.storage_path)}</td><td>${esc(p.alt || '')}</td>
+        <td>${p.enabled ? '<span class="tag ok">on</span>' : '<span class="tag no">off</span>'} ${p.present ? '<span class="tag ok">uploaded</span>' : '<span class="tag no">missing</span>'}</td>
+        <td class="actions">
+          <button class="btn sm" data-move="up" data-i="${i}" ${i === 0 ? 'disabled' : ''}>↑</button>
+          <button class="btn sm" data-move="down" data-i="${i}" ${i === rows.length - 1 ? 'disabled' : ''}>↓</button>
+          <button class="btn sm" data-toggle="${p.id}" data-on="${p.enabled ? '0' : '1'}">${p.enabled ? 'Disable' : 'Enable'}</button>
+        </td></tr>`).join('') + `</tbody></table></div>`;
+    const ids = rows.map(p => p.id);
+    $$('#pvPhotos [data-toggle]').forEach(b => b.onclick = async () => {
+      try { await api('/birthday-photos/toggle', { method: 'POST', body: { id: b.dataset.toggle, enabled: b.dataset.on === '1' } }); toast('Updated ✓', 'ok'); loadPvPhotos(); } catch (e) { toast(e.message, 'bad'); }
+    });
+    $$('#pvPhotos [data-move]').forEach(b => b.onclick = async () => {
+      const i = +b.dataset.i, j = b.dataset.move === 'up' ? i - 1 : i + 1;
+      if (j < 0 || j >= ids.length) return;
+      const order = ids.slice(); const t = order[i]; order[i] = order[j]; order[j] = t;
+      try { await api('/birthday-photos/reorder', { method: 'POST', body: { order } }); toast('Reordered ✓', 'ok'); loadPvPhotos(); } catch (e) { toast(e.message, 'bad'); }
+    });
   }
 
   async function renderSessions() {

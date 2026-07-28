@@ -261,7 +261,7 @@
   }
   function updateWishFormState(st) {
     const submit = $('#wishForm button[type=submit]'); if (!submit) return;
-    if (st.publicUnlocked) { submit.disabled = false; submit.textContent = 'Send wish 💌'; }
+    if (st.publicUnlocked) { submit.disabled = false; submit.textContent = 'Send my wish 🎀'; }
     else if (st.previewUnlocked && st.allowTestWishes) { submit.disabled = false; submit.textContent = 'Send test wish 🧪'; }
     else { submit.disabled = true; submit.textContent = 'Wish submission opens on 13 August'; }
   }
@@ -306,12 +306,129 @@
   }
 
   /* ═══════ BIRTHDAY (guarded — server-authoritative) ═══════ */
+  let journeyInit = false;
   async function openBirthday() {
     await B.syncStatus(); // confirm with the server before opening
     if (!B.isUnlocked()) { location.hash = '#profile'; show('profile'); return; }
     location.hash = '#birthday'; show('birthday');
+    initBirthdayJourney();
     updateWishFormState(B.status() || {});
-    renderWishes(); burstConfetti();
+    loadGallery(); renderWishes(); burstConfetti();
+  }
+
+  function initBirthdayJourney() {
+    if (journeyInit) return; journeyInit = true;
+    const journey = $('#bjJourney');
+    // reveals: enable only when JS is present; content stays visible if this never runs
+    if (journey && !matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+      journey.classList.add('js-reveals');
+      const io = new IntersectionObserver((entries) => entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.12 });
+      $$('.bj-reveal', journey).forEach(el => io.observe(el));
+    }
+    wireCake(); wireBalloons(); wireWishCounter(); wireGalleryLightbox(); wireEnding(); initMusic();
+  }
+
+  /* ── protected gallery ── */
+  const gallery = { photos: [], idx: 0 };
+  async function loadGallery() {
+    const box = $('#bdayGallery'), state = $('#galleryState');
+    try {
+      const res = await fetch('/api/birthday/photos', { credentials: 'include', headers: { 'Accept': 'application/json' } });
+      if (!res.ok) { box.innerHTML = `<p class="dir-empty">Her photos unlock with the birthday ✨</p>`; return; }
+      const data = await res.json();
+      gallery.photos = data.photos || [];
+      if (!gallery.photos.length) { box.innerHTML = `<p class="dir-empty">No photos yet ✨</p>`; return; }
+      box.innerHTML = '';
+      gallery.photos.forEach((p, i) => {
+        const fig = document.createElement('figure'); fig.className = 'bj-poph'; fig.setAttribute('role', 'listitem'); fig.tabIndex = 0;
+        fig.setAttribute('aria-label', 'Open photo: ' + (p.alt || 'Kamya'));
+        const img = document.createElement('img'); img.src = p.url; img.alt = p.alt || 'Kamya'; img.loading = i === 0 ? 'eager' : 'lazy'; img.decoding = 'async';
+        fig.appendChild(img);
+        if (p.caption) { const cap = document.createElement('figcaption'); cap.textContent = p.caption; fig.appendChild(cap); }
+        fig.addEventListener('click', () => openLightbox(i));
+        fig.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLightbox(i); } });
+        box.appendChild(fig);
+      });
+    } catch { box.innerHTML = `<p class="dir-empty">Couldn’t load photos.</p>`; }
+  }
+
+  function wireGalleryLightbox() {
+    const lb = $('#bjLightbox'), img = $('#bjLbImg');
+    if (!lb) return;
+    const close = () => { lb.classList.remove('open'); lb.setAttribute('aria-hidden', 'true'); };
+    window.__bjOpenLb = (i) => {
+      gallery.idx = (i + gallery.photos.length) % gallery.photos.length;
+      const p = gallery.photos[gallery.idx]; img.src = p.url; img.alt = p.alt || 'Kamya';
+      lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false'); $('#bjLbClose').focus();
+    };
+    $('#bjLbClose').addEventListener('click', close);
+    $('#bjLbPrev').addEventListener('click', () => window.__bjOpenLb(gallery.idx - 1));
+    $('#bjLbNext').addEventListener('click', () => window.__bjOpenLb(gallery.idx + 1));
+    lb.addEventListener('click', e => { if (e.target === lb) close(); });
+    addEventListener('keydown', e => { if (!lb.classList.contains('open')) return; if (e.key === 'Escape') close(); else if (e.key === 'ArrowRight') window.__bjOpenLb(gallery.idx + 1); else if (e.key === 'ArrowLeft') window.__bjOpenLb(gallery.idx - 1); });
+    let sx = 0; lb.addEventListener('touchstart', e => sx = e.touches[0].clientX, { passive: true });
+    lb.addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) window.__bjOpenLb(gallery.idx + (dx < 0 ? 1 : -1)); });
+  }
+  function openLightbox(i) { if (window.__bjOpenLb) window.__bjOpenLb(i); }
+
+  /* ── interactive cake ── */
+  function wireCake() {
+    const cake = $('#bdayCake'), msg = $('#cakeMsg'), reset = $('#cakeResetBtn');
+    if (!cake) return;
+    cake.classList.add('lit');
+    const wish = $('#cakeWishBtn'), blow = $('#cakeBlowBtn');
+    wish && wish.addEventListener('click', () => { msg.textContent = 'Close your eyes and make a wish… 🌟'; });
+    const doBlow = () => {
+      $$('.candle', cake).forEach(c => c.classList.add('out')); cake.classList.remove('lit');
+      msg.textContent = 'Your wish is on its way ✨';
+      burstConfetti(); setTimeout(burstConfetti, 500);
+      reset && reset.classList.remove('hide');
+      if (window.SFX && SFX.chime) SFX.chime();
+    };
+    blow && blow.addEventListener('click', doBlow);
+    reset && reset.addEventListener('click', () => { $$('.candle', cake).forEach(c => c.classList.remove('out')); cake.classList.add('lit'); msg.textContent = ''; reset.classList.add('hide'); });
+  }
+
+  /* ── balloons with hidden notes ── */
+  function wireBalloons() {
+    const wrap = $('#bjBalloons'), note = $('#bjNote'); if (!wrap || wrap.childElementCount) return;
+    const notes = ['You deserve a beautiful year ahead.', 'Keep being wonderfully weird.', 'More smiles, fewer worries.', 'Your dreams are valid.', 'Stay kind, stay messy, stay you.', 'May this year bring you beautiful surprises.', 'Keep shining, hehe..! 🌸✨'];
+    const cols = ['#E8B4B8', '#D88398', '#caa6d6', '#f0c8a0'];
+    notes.forEach((n, i) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'bj-balloon'; b.setAttribute('aria-label', 'Pop a balloon for a little note');
+      const bod = document.createElement('span'); bod.className = 'bod'; bod.style.background = 'radial-gradient(circle at 35% 30%, #fff6, ' + cols[i % cols.length] + ')';
+      b.appendChild(bod);
+      b.addEventListener('click', () => { b.classList.add('popped'); note.textContent = n; });
+      wrap.appendChild(b);
+    });
+  }
+
+  /* ── wish char counter ── */
+  function wireWishCounter() {
+    const msg = $('#wishMsg'), count = $('#wishCount'); if (!msg || !count) return;
+    const upd = () => { count.textContent = msg.value.length + '/280'; };
+    msg.addEventListener('input', upd); upd();
+  }
+
+  /* ── ending buttons ── */
+  function wireEnding() {
+    const again = $('#celebrateAgain'), back = $('#backToAbout');
+    again && again.addEventListener('click', () => { $('#screen-birthday').scrollIntoView({ behavior: 'smooth' }); window.scrollTo({ top: 0, behavior: 'smooth' }); burstConfetti(); });
+    back && back.addEventListener('click', () => { location.hash = '#profile'; show('profile'); });
+  }
+
+  /* ── optional music (hidden unless a file loads) ── */
+  function initMusic() {
+    if ($('#bjMusic')) return;
+    const a = new Audio('assets/music/birthday.mp3'); a.loop = true; a.volume = 0.4;
+    a.addEventListener('canplaythrough', () => {
+      const btn = document.createElement('button'); btn.id = 'bjMusic'; btn.className = 'bj-music'; btn.type = 'button'; btn.textContent = '♪'; btn.setAttribute('aria-label', 'Play music');
+      let on = sessionStorage.getItem('kamya_music') === '1';
+      const sync = () => { btn.textContent = on ? '♪' : '♪̶'; btn.setAttribute('aria-pressed', on ? 'true' : 'false'); };
+      btn.addEventListener('click', () => { on = !on; sessionStorage.setItem('kamya_music', on ? '1' : '0'); on ? a.play().catch(() => {}) : a.pause(); sync(); });
+      document.body.appendChild(btn); sync();
+    }, { once: true });
+    a.addEventListener('error', () => {}, { once: true }); // no file → control never appears
   }
 
   async function renderWishes() {
@@ -419,6 +536,9 @@
     $('#mythBack')?.addEventListener('click', () => { location.hash = '#profile'; show('profile'); });
     $('#logoutLink')?.addEventListener('click', () => { B.logout(); currentRole = null; location.hash = ''; show('intro'); buildIntroName(); });
     wireModal(); wireWishForm(); wireDev();
+    // profile image fallback (replaces the CSP-blocked inline onerror)
+    const pfp = $('#pfpImg');
+    if (pfp) pfp.addEventListener('error', () => { const w = pfp.closest('.pfp'); if (w) w.style.background = 'linear-gradient(135deg,#2a1e2c,#3a2740)'; });
 
     // hash guard for direct URL access
     window.addEventListener('hashchange', () => {

@@ -6,6 +6,10 @@ js/config.js
 # archived private content (photos + retired pages) — rebuilt securely in Part 2
 private_part2/
 
+# private birthday photos served ONLY via the gated /api/birthday/photo route
+# (in production use a private Supabase Storage bucket instead — see README)
+server_private/
+
 # vercel
 .vercel/
 
