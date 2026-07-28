@@ -90,8 +90,15 @@ a{color:var(--rose-gold)}
   background:linear-gradient(120deg,var(--cream),var(--rose-gold) 55%,var(--dusty));
   -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
   filter:drop-shadow(0 14px 40px rgba(232,180,184,.28))}
-.intro-name .ch{display:inline-block;will-change:transform,opacity;opacity:0;transform:translateY(46px) rotateX(50deg);animation:chIn 1s var(--ease) forwards}
-@keyframes chIn{to{opacity:1;transform:none}}
+/* Each letter carries its OWN gradient so the background-clip:text fill never
+   breaks on a transformed inline-block in Chrome. Letters are VISIBLE BY
+   DEFAULT (opacity:1) — the reveal animates transform only, so the title is
+   never hidden if the animation/JS fails, is stale-cached, or is frozen. */
+.intro-name .ch{display:inline-block;will-change:transform;opacity:1;
+  background:linear-gradient(120deg,var(--cream),var(--rose-gold) 55%,var(--dusty));
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;
+  animation:chIn .9s var(--ease) both}
+@keyframes chIn{from{transform:translateY(40px) rotateX(45deg)}to{transform:none}}
 .bday-fx{position:fixed;inset:0;z-index:5;pointer-events:none}
 .intro-by{margin-top:.6rem;font-family:'Unbounded',sans-serif;font-weight:500;letter-spacing:.28em;
   font-size:clamp(.95rem,3vw,1.35rem);color:var(--rose-gold);text-transform:uppercase}
