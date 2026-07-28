@@ -18,7 +18,13 @@ export default async function handler(req, res) {
   const okPass = process.env.ADMIN_PASSWORD_HASH && verifySecret(pass, process.env.ADMIN_PASSWORD_HASH);
   if (!okUser || !okPass) { await logEvent(sb, 'admin_login_fail', { identifier_hash: id }); return json(res, 401, { error: 'Invalid username or password.' }); }
 
-  const s = await issueAdminSession(sb, res, uaHash(req));
-  await audit(sb, s, 'admin_login', 'admin', null, {});
-  return json(res, 200, { ok: true });
+  try {
+    const s = await issueAdminSession(sb, res, uaHash(req)); // sets cookies only on a confirmed insert
+    await audit(sb, s, 'admin_login', 'admin', null, {});
+    return json(res, 200, { ok: true });
+  } catch (e) {
+    // DB insert failed → do NOT report success and do NOT set a cookie.
+    console.error('admin-login:session-store-failed', e && e.message);
+    return json(res, 503, { error: 'Login is temporarily unavailable. Please try again.' });
+  }
 }

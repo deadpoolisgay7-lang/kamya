@@ -10,7 +10,7 @@ export default async function handler(req, res) {
   if (req.method === 'GET') {
     if (!(await requireAdmin(sb, req, res))) return;
     const { data } = await sb.from('private_sessions')
-      .select('id, private_role, created_at, last_used_at:created_at, expires_at, revoked_at, user_agent_hash, visitor_id')
+      .select('id, private_role, created_at, expires_at, revoked_at, user_agent_hash, visitor_id')
       .order('created_at', { ascending: false }).limit(200);
     const rows = (data || []).map(s => ({ id: s.id, role: s.private_role, created_at: s.created_at, expires_at: s.expires_at, revoked: !!s.revoked_at, active: !s.revoked_at && new Date(s.expires_at) > new Date(), device: s.user_agent_hash ? s.user_agent_hash.slice(0, 8) : null }));
     return json(res, 200, { rows });

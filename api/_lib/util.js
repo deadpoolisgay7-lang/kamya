@@ -6,12 +6,14 @@
    =================================================================== */
 import { createClient } from '@supabase/supabase-js';
 import { scryptSync, randomBytes, timingSafeEqual, createHash, randomUUID } from 'node:crypto';
+import { memoryClient } from './memclient.js';
 
 export const IS_PROD = process.env.NODE_ENV === 'production'
   || process.env.VERCEL_ENV === 'production'
   || !!process.env.RAILWAY_ENVIRONMENT || !!process.env.RAILWAY_ENVIRONMENT_NAME || !!process.env.RAILWAY_PROJECT_ID;
 
 export function admin() {
+  if (process.env.ADMIN_TEST_MEMORY === '1') return memoryClient(); // TEST ONLY — never set in production
   return createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
 }
 

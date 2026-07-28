@@ -79,6 +79,7 @@ const routes = [
   ['/api/admin/security', './api/admin/security.js'],
   ['/api/admin/code-rotate', './api/admin/code-rotate.js'],
   ['/api/admin/audit', './api/admin/audit.js'],
+  ['/api/admin/diag', './api/admin/diag.js'],
 ];
 
 /* ── static frontend (explicit allow-list — never serves .env, api src, package.json, etc.) ── */
