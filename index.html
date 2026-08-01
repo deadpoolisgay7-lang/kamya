@@ -39,7 +39,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,500&family=Poppins:wght@300;400;500;600&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Unbounded:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <link rel="preload" as="image" href="assets/images/kamya-profile.jpg" fetchpriority="high" />
-  <link rel="stylesheet" href="css/app.css?v=4" />
+  <link rel="stylesheet" href="css/app.css?v=11" />
 </head>
 
 <body>
@@ -79,10 +79,16 @@
 
         <!-- profile hero -->
         <div class="pfp-hero">
-          <div class="pfp-behind" aria-hidden="true">SHE’S<span class="b2">MINE</span></div>
-          <div class="pfp-glow" aria-hidden="true"></div>
-          <div class="pfp">
-            <img src="assets/images/kamya-profile.jpg" alt="Kamya" width="720" height="1280" fetchpriority="high" id="pfpImg" />
+          <p class="sr-only">She's Mine</p>
+          <div class="pfp-compose" aria-hidden="true">
+            <span class="sm-frag tl">Sh</span>
+            <span class="sm-frag tr">e’s</span>
+            <div class="pfp-glow"></div>
+            <div class="pfp">
+              <img src="assets/images/kamya-profile.jpg" alt="Kamya" width="720" height="1280" fetchpriority="high" id="pfpImg" />
+            </div>
+            <span class="sm-frag bl">Mi</span>
+            <span class="sm-frag br">ne</span>
           </div>
         </div>
 
@@ -145,13 +151,219 @@
       </div>
     </section>
 
-    <!-- ════════ MYTH GATEWAY (protected placeholder) ════════ -->
-    <section class="screen center" id="screen-myth" aria-label="MYTH — private">
-      <div class="gateway">
-        <div class="lock" aria-hidden="true">🔒</div>
-        <h2>Part 2 is being prepared…</h2>
-        <p>This space will hold Kamya and MYTH’s private memories.</p>
-        <button class="btn ghost" id="mythBack" type="button">‹ Back</button>
+    <!-- ════════ PHASE 2 · PAGE 1 — LOVE REALM (private: Kamya / MYTH only) ════════ -->
+    <section class="screen center" id="screen-myth" aria-label="Love Realm — private">
+      <div class="lr-wrap">
+        <p class="lr-kicker">✦ a private realm ✦</p>
+        <h1 class="lr-title">Love Realm</h1>
+        <p class="lr-msg">Welcome to the hidden realm of love,<br><span class="lr-myl">My Love</span></p>
+        <p class="lr-by script">— By Myth</p>
+        <div class="lr-rule" aria-hidden="true"></div>
+        <p class="lr-soon">Something very special to me is coming soon 👀👉🏻</p>
+
+        <div class="lr-cd" role="timer" aria-label="Countdown to her birthday">
+          <div class="cd-cell"><span class="cd-num" id="lr-d">00</span><span class="cd-lab">days</span></div>
+          <div class="cd-cell"><span class="cd-num" id="lr-h">00</span><span class="cd-lab">hours</span></div>
+          <div class="cd-cell"><span class="cd-num" id="lr-m">00</span><span class="cd-lab">mins</span></div>
+          <div class="cd-cell"><span class="cd-num" id="lr-s">00</span><span class="cd-lab">secs</span></div>
+        </div>
+        <button class="btn solid hide" id="lrFinalBtn" type="button">Open her birthday 🎂</button>
+
+        <div class="lr-nav">
+          <button class="btn ghost" id="mythBack" type="button">‹ Back</button>
+          <button class="btn solid" id="realmNext" type="button">Enter our world →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════ PHASE 2 · PAGE 2 — NAVIGATION GRID + sections (private) ════════ -->
+    <section class="screen" id="screen-realm" aria-label="Our world">
+      <div class="realm-inner">
+        <!-- GRID VIEW -->
+        <div class="realm-view" id="realmGrid" data-view="grid">
+          <div class="topbar">
+            <span class="brand">Our World</span>
+            <button class="linkish" id="realmHome" type="button">‹ Love Realm</button>
+          </div>
+          <div class="sec-head" style="margin-bottom:1.4rem"><h3 class="realm-h">Where would you like to wander?</h3></div>
+          <div class="realm-cards" role="list">
+            <button class="realm-card glass" data-card="our-space" type="button" role="listitem"><span class="rc-ico" aria-hidden="true">🏡</span><h3>Our Space</h3><p>the little world we built</p></button>
+            <button class="realm-card glass" data-card="moments" type="button" role="listitem"><span class="rc-ico" aria-hidden="true">📸</span><h3>Moments</h3><p>frames worth keeping</p></button>
+            <button class="realm-card glass" data-card="how-we-met" type="button" role="listitem"><span class="rc-ico" aria-hidden="true">✨</span><h3>How We Met</h3><p>where it all began</p></button>
+            <button class="realm-card glass" data-card="vows" type="button" role="listitem"><span class="rc-ico" aria-hidden="true">💍</span><h3>Vows &amp; Words</h3><p>promises, out loud</p></button>
+            <button class="realm-card glass" data-card="musics" type="button" role="listitem"><span class="rc-ico" aria-hidden="true">🎵</span><h3>Musics</h3><p>our little soundtrack</p></button>
+          </div>
+        </div>
+        <!-- DETAIL VIEW (one section per card) -->
+        <div class="realm-view hide" id="realmDetail" data-view="detail" aria-live="polite">
+          <div class="topbar">
+            <button class="linkish" id="detailBack" type="button">‹ Back to grid</button>
+            <span class="who" id="detailCrumb"></span>
+          </div>
+          <div class="realm-detail glass">
+            <span class="rd-ico" id="detailIco" aria-hidden="true"></span>
+            <h2 class="realm-h" id="detailTitle"></h2>
+            <div class="rd-body" id="detailBody"></div>
+          </div>
+          <div class="realm-nav">
+            <button class="btn ghost" id="detailPrev" type="button">‹ Previous</button>
+            <button class="btn solid" id="detailNext" type="button">Next →</button>
+          </div>
+        </div>
+
+        <!-- OUR SPACE (rich, admin-editable, MYTH-only) -->
+        <div class="realm-view hide" id="realmOurspace" data-view="ourspace">
+          <div class="topbar">
+            <button class="linkish" id="osHome" type="button">‹ Love Realm</button>
+            <span class="who">Our Space</span>
+          </div>
+          <h1 class="os-title">I loveee youh bachhaa 🐣🫠👀🎀!</h1>
+
+          <article class="os-section glass">
+            <h2 class="os-h">The Declaration of Devotion</h2>
+            <div class="os-body" id="osDeclaration"><p class="os-empty">…</p></div>
+          </article>
+          <article class="os-section glass">
+            <h2 class="os-h">My Possessiveness for You 🙄</h2>
+            <div class="os-body" id="osPossessiveness"><p class="os-empty">…</p></div>
+          </article>
+          <article class="os-section glass">
+            <h2 class="os-h">The Insecurities I Have 🫠</h2>
+            <div class="os-body" id="osInsecurities"><p class="os-empty">…</p></div>
+          </article>
+
+          <p class="os-wait">Just wait for me for the next 🫠</p>
+          <div class="os-cd" role="timer" aria-label="A little countdown">
+            <div class="cd-cell"><span class="cd-num" id="os-y">0</span><span class="cd-lab">years</span></div>
+            <div class="cd-cell"><span class="cd-num" id="os-d">00</span><span class="cd-lab">days</span></div>
+            <div class="cd-cell"><span class="cd-num" id="os-h">00</span><span class="cd-lab">hrs</span></div>
+            <div class="cd-cell"><span class="cd-num" id="os-m">00</span><span class="cd-lab">min</span></div>
+            <div class="cd-cell"><span class="cd-num" id="os-s">00</span><span class="cd-lab">sec</span></div>
+          </div>
+
+          <div class="realm-nav">
+            <button class="btn ghost" id="osBack" type="button">‹ Back to Love Realm</button>
+            <button class="btn solid" id="osNext" type="button">Next → Moments</button>
+          </div>
+        </div>
+
+        <!-- MOMENTS (private gallery, MYTH-only) -->
+        <div class="realm-view hide" id="realmMoments" data-view="moments">
+          <div class="topbar">
+            <button class="linkish" id="mmHome" type="button">‹ Love Realm</button>
+            <span class="who">Moments</span>
+          </div>
+          <h1 class="mm-title">A Little Glimpse of My Love 👀</h1>
+          <div class="mm-grid" id="momentsGrid" role="list"><p class="dir-empty" id="momentsState">Gathering your moments…</p></div>
+          <div class="realm-nav">
+            <button class="btn ghost" id="mmBack" type="button">‹ Back to Love Realm</button>
+            <button class="btn solid" id="mmNext" type="button">Next → How We Met</button>
+          </div>
+
+          <!-- enlarged modal with the private note -->
+          <div class="mm-lb" id="momentsLb" role="dialog" aria-modal="true" aria-label="Photo viewer" aria-hidden="true">
+            <button class="mm-lb-close" id="mmLbClose" aria-label="Close">✕</button>
+            <button class="mm-lb-nav mm-lb-prev" id="mmLbPrev" aria-label="Previous">‹</button>
+            <figure class="mm-lb-fig">
+              <img class="mm-lb-img" id="mmLbImg" src="" alt="" />
+              <figcaption class="mm-lb-note" id="mmLbNote"></figcaption>
+            </figure>
+            <button class="mm-lb-nav mm-lb-next" id="mmLbNext" aria-label="Next">›</button>
+          </div>
+        </div>
+
+        <!-- HOW WE MET (private storybook, MYTH-only) -->
+        <div class="realm-view hide" id="realmHowwemet" data-view="how-we-met">
+          <div class="topbar">
+            <button class="linkish" id="hwHome" type="button">‹ Love Realm</button>
+            <span class="who">How We Met</span>
+          </div>
+          <h1 class="hw-title">Our Life Chapters 🫠</h1>
+          <div class="hw-timeline" id="hwTimeline">
+            <article class="hw-chapter" data-ch="1">
+              <span class="hw-dot" aria-hidden="true"></span>
+              <div class="hw-card glass">
+                <p class="hw-kicker">Chapter 1</p>
+                <h2 class="hw-h" id="hwCh1Title">First Spark</h2>
+                <div class="hw-body" id="hwCh1Body"><p class="os-empty">…</p></div>
+              </div>
+            </article>
+            <article class="hw-chapter" data-ch="2">
+              <span class="hw-dot" aria-hidden="true"></span>
+              <div class="hw-card glass">
+                <p class="hw-kicker">Chapter 2</p>
+                <h2 class="hw-h" id="hwCh2Title">The Realisation: When “I” Became “We”</h2>
+                <div class="hw-body" id="hwCh2Body"><p class="os-empty">…</p></div>
+              </div>
+            </article>
+            <article class="hw-chapter" data-ch="3">
+              <span class="hw-dot" aria-hidden="true"></span>
+              <div class="hw-card glass">
+                <p class="hw-kicker">Chapter 3</p>
+                <h2 class="hw-h" id="hwCh3Title">The Horizon</h2>
+                <div class="hw-body" id="hwCh3Body"><p class="os-empty">…</p></div>
+              </div>
+            </article>
+          </div>
+          <div class="realm-nav">
+            <button class="btn ghost" id="hwBack" type="button">‹ Back to Love Realm</button>
+            <button class="btn solid" id="hwNext" type="button">Next → Vows &amp; Words</button>
+          </div>
+        </div>
+
+        <!-- VOWS & WORDS (private, MYTH-only) -->
+        <div class="realm-view hide" id="realmVows" data-view="vows">
+          <div class="topbar">
+            <button class="linkish" id="vwHome" type="button">‹ Love Realm</button>
+            <span class="who">Vows &amp; Words</span>
+          </div>
+          <h1 class="vw-title">The Geometry of Us 👀🫠</h1>
+          <div class="vw-entries" id="vwEntries"><p class="dir-empty">Loading…</p></div>
+
+          <div class="sec-head" style="margin:2.6rem 0 1.2rem;text-align:center"><h2 class="vw-h2">Shayaris 🙂‍↕️🎀</h2></div>
+          <div class="vw-shayaris" id="vwShayaris"><p class="dir-empty">Loading…</p></div>
+
+          <div class="realm-nav">
+            <button class="btn ghost" id="vwBack" type="button">‹ Back to Love Realm</button>
+            <button class="btn solid" id="vwNext" type="button">Next → Musics</button>
+          </div>
+        </div>
+
+        <!-- MUSICS (private player, MYTH-only) -->
+        <div class="realm-view hide" id="realmMusics" data-view="musics">
+          <div class="topbar">
+            <button class="linkish" id="msHome" type="button">‹ Love Realm</button>
+            <span class="who">Musics</span>
+          </div>
+          <h1 class="ms-title">Our Little Soundtrack 🎵</h1>
+
+          <div class="ms-player glass" id="msPlayer" hidden>
+            <div class="ms-now">
+              <div class="ms-cover" id="msCover"><span aria-hidden="true">🎵</span></div>
+              <div class="ms-meta">
+                <p class="ms-song" id="msSong">—</p>
+                <p class="ms-artist" id="msArtist"></p>
+                <p class="ms-note" id="msNote"></p>
+              </div>
+            </div>
+            <div class="ms-progress">
+              <span class="ms-time" id="msCur">0:00</span>
+              <input type="range" class="ms-seek" id="msSeek" min="0" max="1000" value="0" step="1" aria-label="Seek">
+              <span class="ms-time" id="msDur">0:00</span>
+            </div>
+            <div class="ms-controls">
+              <button class="ms-btn" id="msPrev" type="button" aria-label="Previous track">⏮</button>
+              <button class="ms-btn ms-play" id="msPlay" type="button" aria-label="Play">▶</button>
+              <button class="ms-btn" id="msNext" type="button" aria-label="Next track">⏭</button>
+              <span class="ms-vol"><span aria-hidden="true">🔊</span><input type="range" class="ms-volume" id="msVol" min="0" max="100" value="80" aria-label="Volume"></span>
+            </div>
+            <p class="ms-err" id="msErr" role="status" aria-live="polite"></p>
+            <audio id="msAudio" preload="metadata"></audio>
+          </div>
+
+          <div class="ms-list" id="msList" role="list"><p class="dir-empty" id="msState">Loading…</p></div>
+          <div class="realm-nav"><button class="btn ghost" id="msBack" type="button">‹ Back to Love Realm</button></div>
+        </div>
       </div>
     </section>
 
@@ -159,8 +371,8 @@
     <section class="screen" id="screen-birthday" aria-label="Kamya's birthday journey">
       <div class="bj-journey" id="bjJourney">
 
-        <!-- 2 · INTRO -->
-        <section class="bj bj-intro" aria-label="It's her birthday">
+        <!-- 2 · INTRO — hidden in Phase 1, reused in Phase 2 -->
+        <section class="bj bj-intro" data-phase="2" hidden aria-label="It's her birthday">
           <div class="bj-center bj-reveal">
             <p class="bj-kicker">It's her birthday 🥳</p>
             <h1 class="bj-h1"><span class="bj-happy">HAPPY BIRTHDAY</span><span class="bj-name">KAMYA</span></h1>
@@ -172,15 +384,16 @@
         <section class="bj bj-hero" aria-label="Happy Birthday Kamya">
           <div class="bj-hero-glow" aria-hidden="true"></div>
           <div class="bj-center bj-reveal">
-            <h2 class="bj-hero-title">Happy Birthday, Kamya 🎀</h2>
+            <h2 class="bj-hero-title" id="bjHeroTitle">Happy Birthday Bachhaa 👀😭🫠</h2>
             <p class="bj-hero-sub">Today, the world gets to celebrate someone truly special.</p>
           </div>
         </section>
 
-        <!-- 4 · INTERACTIVE CAKE -->
-        <section class="bj bj-cakewrap" aria-label="Make a wish">
+        <!-- 4 · INTERACTIVE CAKE — hidden in Phase 1, reused in Phase 2 -->
+        <section class="bj bj-cakewrap" data-phase="2" hidden aria-label="Make a wish">
           <div class="bj-reveal bj-cake-inner">
             <h3 class="bj-h3">Make a wish 🎂</h3>
+            <p class="bj-sub" id="cakeHint">Tap the candles to blow them out ✨</p>
             <div class="cake big" id="bdayCake">
               <div class="cake-glow" aria-hidden="true"></div>
               <span class="candle c1"><span class="flame"></span></span>
@@ -197,8 +410,8 @@
           </div>
         </section>
 
-        <!-- 5 · LETTER -->
-        <section class="bj bj-letter" aria-label="A letter for Kamya">
+        <!-- 5 · LETTER — hidden in Phase 1, reused in Phase 2 -->
+        <section class="bj bj-letter" data-phase="2" hidden aria-label="A letter for Kamya">
           <article class="bj-letter-card glass bj-reveal">
             <p class="bj-letter-date">Dear Kamya,</p>
             <p>Today is not just about another year passing.</p>
@@ -209,8 +422,8 @@
           </article>
         </section>
 
-        <!-- 6 · PROTECTED GALLERY -->
-        <section class="bj bj-gallery" aria-label="Photo gallery">
+        <!-- 6 · PROTECTED GALLERY — hidden in Phase 1, reused in Phase 2 -->
+        <section class="bj bj-gallery" data-phase="2" hidden aria-label="Photo gallery">
           <div class="bj-reveal" style="text-align:center"><h3 class="bj-h3">Seven little glimpses of the birthday girl 🎀</h3></div>
           <div class="bj-grid" id="bdayGallery" role="list"><p class="dir-empty" id="galleryState">Loading her moments…</p></div>
         </section>
@@ -231,11 +444,27 @@
           </div>
         </section>
 
-        <!-- 8 · INTERACTIVE MOMENTS -->
-        <section class="bj bj-moments" aria-label="Little birthday surprises">
+        <!-- 8 · INTERACTIVE MOMENTS — hidden in Phase 1, reused in Phase 2 -->
+        <section class="bj bj-moments" data-phase="2" hidden aria-label="Little birthday surprises">
           <div class="bj-reveal" style="text-align:center"><h3 class="bj-h3">Tap the balloons 🎈</h3><p class="bj-sub">a tiny wish hides in each one</p></div>
           <div class="bj-balloons" id="bjBalloons" aria-label="Balloons with hidden notes"></div>
           <p class="bj-note" id="bjNote" role="status" aria-live="polite"></p>
+        </section>
+
+        <!-- 8b · SPECIAL MESSAGE (Phase 2) — editable from admin, gated content, safe render -->
+        <section class="bj bj-message" data-phase="2" hidden aria-label="A special birthday message">
+          <article class="bj-message-card glass bj-reveal">
+            <h3 class="bj-h3" style="text-align:center">A little something for you 🎀</h3>
+            <div class="bj-message-body" id="bjMessageBody"><p class="dir-empty">A little message is on its way… 🎀</p></div>
+          </article>
+        </section>
+
+        <!-- 8c · CELEBRATION (Phase 2) — revealed only after the interactions are done -->
+        <section class="bj bj-celebrate-wrap" data-phase="2" hidden aria-label="Celebration">
+          <div class="bj-celebrate" id="bjCelebrate" role="status" aria-live="polite">
+            <span class="bj-celebrate-emoji" aria-hidden="true">🎉</span>
+            <p class="bj-celebrate-text">Yay! Happy Birthday, Bachhaa 🥳🎀</p>
+          </div>
         </section>
 
         <!-- 9 · WISH FORM -->
@@ -257,6 +486,8 @@
         <!-- 10 · WISHES WALL -->
         <section class="bj bj-wall" aria-label="Wishes wall">
           <div class="bj-reveal" style="text-align:center"><h3 class="bj-h3">Her wishes wall 💌</h3></div>
+          <!-- permanently featured first wish (from admin settings; not a public wish row) -->
+          <div id="wishFeatured" class="bj-reveal"></div>
           <div class="wish-list bj-wall-grid" id="wishList"><p class="dir-empty">No wishes yet… yours could be the first ✨</p></div>
           <div style="text-align:center;margin-top:1.2rem"><button class="btn ghost hide" id="wishMoreBtn" type="button">Load more</button></div>
         </section>
@@ -269,6 +500,7 @@
             <p class="bj-ending-final">Happy Birthday, Kamya 🎀</p>
             <div class="bj-ending-btns">
               <button class="btn solid" id="celebrateAgain" type="button">Celebrate again</button>
+              <button class="btn" id="bjBackRealm" type="button">← Back to Love Realm</button>
               <button class="btn ghost" id="backToAbout" type="button">Back to About Kamya</button>
             </div>
           </div>
@@ -319,6 +551,6 @@
   <script defer src="js/backend.js?v=1"></script>
   <script defer src="js/loader.js?v=1"></script>
   <script defer src="js/cursor.js?v=1"></script>
-  <script defer src="js/app.js?v=4"></script>
+  <script defer src="js/app.js?v=11"></script>
 </body>
 </html>

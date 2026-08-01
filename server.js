@@ -29,7 +29,7 @@ app.use((err, req, res, next) => { // malformed JSON → clean 400
 const IS_PROD = process.env.NODE_ENV === 'production' || !!process.env.RAILWAY_ENVIRONMENT || !!process.env.RAILWAY_PROJECT_ID;
 const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
   "font-src https://fonts.gstatic.com; img-src 'self' data: https://*.supabase.co; connect-src 'self' https://*.supabase.co; " +
-  "media-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'";
+  "media-src 'self' https://*.supabase.co; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'";
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
@@ -59,8 +59,10 @@ async function mount(routePath, modulePath) {
 
 const routes = [
   ['/api/server-time', './api/server-time.js'],
+  ['/api/public-settings', './api/public-settings.js'],
   ['/api/birthday-status', './api/birthday-status.js'],
   ['/api/birthday/status', './api/birthday-status.js'],
+  ['/api/birthday-content', './api/birthday-content.js'],
   ['/api/birthday/photos', './api/birthday-photos.js'],
   ['/api/birthday/photo/:id', './api/birthday-photo.js'],
   ['/api/birthday/wishes', './api/birthday-wishes.js'],
@@ -74,6 +76,13 @@ const routes = [
   ['/api/wishes', './api/wishes.js'],
   ['/api/wish-submit', './api/wish-submit.js'],
   ['/api/private-access', './api/private-access.js'],
+  ['/api/private-space', './api/private-space.js'],
+  ['/api/private-photos', './api/private-photos.js'],
+  ['/api/private-photo/:id', './api/private-photo.js'],
+  ['/api/private-vows', './api/private-vows.js'],
+  ['/api/private-songs', './api/private-songs.js'],
+  ['/api/private-song/:id', './api/private-song.js'],
+  ['/api/private-cover/:id', './api/private-cover.js'],
   ['/api/admin/login', './api/admin/login.js'],
   ['/api/admin/session', './api/admin/session.js'],
   ['/api/admin/logout', './api/admin/logout.js'],
@@ -94,7 +103,25 @@ const routes = [
   ['/api/admin/birthday-photos/update', './api/admin/birthday-photos.js'],
   ['/api/admin/birthday-photos/toggle', './api/admin/birthday-photos.js'],
   ['/api/admin/birthday-photos/reorder', './api/admin/birthday-photos.js'],
+  ['/api/admin/birthday-photos/register', './api/admin/birthday-photos.js'],
+  ['/api/admin/birthday-photos/replace', './api/admin/birthday-photos.js'],
+  ['/api/admin/birthday-photos/delete', './api/admin/birthday-photos.js'],
   ['/api/admin/birthday-test-wishes/delete-all', './api/admin/birthday-photos.js'],
+  ['/api/admin/vows', './api/admin/vows.js'],
+  ['/api/admin/vows/entry-add', './api/admin/vows.js'],
+  ['/api/admin/vows/entry-update', './api/admin/vows.js'],
+  ['/api/admin/vows/entry-delete', './api/admin/vows.js'],
+  ['/api/admin/vows/entry-reorder', './api/admin/vows.js'],
+  ['/api/admin/vows/shayari-add', './api/admin/vows.js'],
+  ['/api/admin/vows/shayari-update', './api/admin/vows.js'],
+  ['/api/admin/vows/shayari-delete', './api/admin/vows.js'],
+  ['/api/admin/vows/shayari-reorder', './api/admin/vows.js'],
+  ['/api/admin/songs', './api/admin/songs.js'],
+  ['/api/admin/songs/register', './api/admin/songs.js'],
+  ['/api/admin/songs/update', './api/admin/songs.js'],
+  ['/api/admin/songs/toggle', './api/admin/songs.js'],
+  ['/api/admin/songs/reorder', './api/admin/songs.js'],
+  ['/api/admin/songs/delete', './api/admin/songs.js'],
 ];
 
 /* ── static frontend (explicit allow-list — never serves .env, api src, package.json, etc.) ── */
